@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+instance/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+ios/
+android/
+
+# OS / editors
+.DS_Store
+*.log
+
+# Reference PDFs of the Beck Hopelessness Scale (copyrighted; kept local, not published)
+*.pdf

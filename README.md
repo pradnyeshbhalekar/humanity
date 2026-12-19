@@ -1,4 +1,4 @@
-# Humanity
+# Positive Campus
 
 A student mental-health check-in. Students take the Beck Hopelessness Scale (20 true/false
 statements). If the result is moderate or severe, they can book a session with a counselor on their
@@ -44,6 +44,11 @@ Host it anywhere static and rewrite every path to `index.html` so links like `/a
 
 ## Design
 
-Minimal and light. One brand colour, **Sage Hint `#BFCFBB`** (`sage` in `frontend/tailwind.config.js`),
-used for primary buttons and selected states. Text is a deep green-black (`sage-950`), and everything
-else is white and neutral grey.
+Minimal, one colour family. Every screen sits on **Sage Hint `#BFCFBB`** (`sage` in
+`frontend/tailwind.config.js`). Text, primary buttons and selected states are a deep green-black
+(`sage-950`); inputs, cards and secondary buttons are a near-white sage (`sage-50`). Colours needed
+outside Tailwind classes live in `frontend/src/lib/theme.ts`.
+
+Logo: a sun rising over the horizon above "positive campus" set in DM Sans Bold
+(`frontend/src/components/logo.tsx`). The app icon, favicon and splash in `frontend/assets/images`
+are drawn from the same mark.

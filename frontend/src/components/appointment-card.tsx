@@ -21,11 +21,11 @@ export function AppointmentCard({
       <View className="flex-row items-start justify-between">
         <View className="flex-1 pr-3">
           <Text className="text-base font-semibold text-sage-950">{who}</Text>
-          <Text className="mt-0.5 text-sm text-neutral-500">
+          <Text className="mt-0.5 text-sm text-sage-800">
             {formatDate(a.scheduled_at)} · {formatTime(a.time)}
           </Text>
         </View>
-        <Text className="text-lg text-neutral-400">›</Text>
+        <Text className="text-lg text-sage-700">›</Text>
       </View>
       <View className="mt-3 flex-row flex-wrap">
         <Badge label={STATUS_LABEL[a.status]} solid={a.status === 'accepted'} />

@@ -52,7 +52,7 @@ export default function Login() {
         onSubmitEditing={submit}
       />
       <Button className="mt-2" title="Log in" loading={busy} onPress={submit} />
-      <Text className="mt-6 text-center text-sm text-neutral-500">
+      <Text className="mt-6 text-center text-sm text-sage-800">
         New here?{' '}
         <Text
           className="text-sage-950 underline"

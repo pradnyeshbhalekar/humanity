@@ -40,7 +40,7 @@ export default function StudentHome() {
                 <View className="flex-row items-end justify-between">
                   <View>
                     <Text className="text-2xl font-semibold text-sage-950">{latest.label}</Text>
-                    <Text className="mt-0.5 text-sm text-neutral-500">
+                    <Text className="mt-0.5 text-sm text-sage-800">
                       Score {latest.score}/20 · {formatDate(latest.created_at)}
                     </Text>
                   </View>
@@ -48,7 +48,7 @@ export default function StudentHome() {
                 <View className="mt-5">
                   <SeverityScale severity={latest.severity} />
                 </View>
-                <Text className="mt-4 text-sm leading-5 text-neutral-600">
+                <Text className="mt-4 text-sm leading-5 text-sage-900">
                   {severityInfo(latest.severity).summary}
                 </Text>
                 {latest.can_book ? (
@@ -64,7 +64,7 @@ export default function StudentHome() {
             ) : (
               <Card>
                 <Text className="text-base font-semibold text-sage-950">Start with a short check-in</Text>
-                <Text className="mt-1 text-sm leading-5 text-neutral-500">
+                <Text className="mt-1 text-sm leading-5 text-sage-800">
                   20 true-or-false statements about how you’ve felt this past week.
                 </Text>
                 <Button className="mt-4" title="Take the assessment" onPress={() => router.push('/assessment')} />

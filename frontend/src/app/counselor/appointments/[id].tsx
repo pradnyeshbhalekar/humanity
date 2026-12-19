@@ -54,11 +54,11 @@ export default function CounselorAppointment() {
     <Screen>
       <TopBar backTo="/counselor" />
 
-      <Text className="text-xs font-medium uppercase tracking-widest text-neutral-500">
+      <Text className="text-xs font-medium uppercase tracking-widest text-sage-800">
         {a.status === 'pending' ? 'Session request' : 'Session'}
       </Text>
       <Text className="mt-2 text-3xl font-semibold tracking-tight text-sage-950">{s.name}</Text>
-      <Text className="mt-1 text-base text-neutral-500">
+      <Text className="mt-1 text-base text-sage-800">
         {formatDate(a.scheduled_at)} · {formatTime(a.time)} IST
       </Text>
       <View className="mb-8 mt-3 flex-row flex-wrap">
@@ -80,7 +80,7 @@ export default function CounselorAppointment() {
           <Card>
             <View className="flex-row items-end justify-between">
               <Text className="text-2xl font-semibold text-sage-950">{a.assessment.label}</Text>
-              <Text className="text-base text-neutral-500">{a.assessment.score} / 20</Text>
+              <Text className="text-base text-sage-800">{a.assessment.score} / 20</Text>
             </View>
             <Small className="mt-0.5">Taken {formatDate(a.assessment.created_at)}</Small>
             <View className="mt-4">
@@ -91,7 +91,7 @@ export default function CounselorAppointment() {
                 Severe: this student needs support as soon as possible.
               </Text>
             ) : (
-              <Text className="mt-4 text-sm leading-5 text-neutral-600">
+              <Text className="mt-4 text-sm leading-5 text-sage-900">
                 Moderate: may not be in immediate danger, but should be checked on frequently.
               </Text>
             )}
@@ -105,16 +105,16 @@ export default function CounselorAppointment() {
                 {a.assessment.answers.map((answer, i) => {
                   const scored = itemScores(i, answer);
                   return (
-                    <View key={i} className="flex-row border-t border-neutral-100 py-2">
-                      <Text className="w-6 text-xs text-neutral-400">{i + 1}</Text>
+                    <View key={i} className="flex-row border-t border-sage-400 py-2">
+                      <Text className="w-6 text-xs text-sage-800">{i + 1}</Text>
                       <Text
                         className={
-                          scored ? 'flex-1 text-sm font-medium text-sage-950' : 'flex-1 text-sm text-neutral-500'
+                          scored ? 'flex-1 text-sm font-medium text-sage-950' : 'flex-1 text-sm text-sage-800'
                         }
                       >
                         {BHS_QUESTIONS[i]}
                       </Text>
-                      <Text className={scored ? 'ml-3 text-sm font-semibold text-sage-950' : 'ml-3 text-sm text-neutral-400'}>
+                      <Text className={scored ? 'ml-3 text-sm font-semibold text-sage-950' : 'ml-3 text-sm text-sage-700'}>
                         {answer ? 'True' : 'False'}
                       </Text>
                     </View>

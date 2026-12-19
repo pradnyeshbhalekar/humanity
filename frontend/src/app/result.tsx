@@ -24,36 +24,36 @@ export default function Result() {
       <TopBar back={false} />
 
       {severe ? (
-        <View className="mb-8 rounded-2xl bg-sage p-5">
-          <Text className="text-lg font-semibold text-sage-950">Please talk to someone today</Text>
-          <Text className="mt-1 text-sm leading-5 text-sage-900">
+        <View className="mb-8 rounded-2xl bg-sage-950 p-5">
+          <Text className="text-lg font-semibold text-white">Please talk to someone today</Text>
+          <Text className="mt-1 text-sm leading-5 text-sage-200">
             You don’t have to wait for an appointment. Tele-MANAS is free, confidential and open 24x7.
           </Text>
           <View className="mt-4 flex-row flex-wrap">
             <Pressable
               onPress={() => call('14416')}
               accessibilityRole="link"
-              className="mb-2 mr-2 rounded-xl bg-sage-950 px-4 py-2.5 active:bg-sage-800"
+              className="mb-2 mr-2 rounded-xl bg-sage px-4 py-2.5 active:bg-sage-400"
             >
-              <Text className="text-sm font-semibold text-white">Call 14416</Text>
+              <Text className="text-sm font-semibold text-sage-950">Call 14416</Text>
             </Pressable>
             <Pressable
               onPress={() => router.push('/helplines')}
-              className="mb-2 rounded-xl border border-sage-700 px-4 py-2.5 active:bg-sage-400"
+              className="mb-2 rounded-xl border border-sage-600 px-4 py-2.5 active:bg-sage-900"
             >
-              <Text className="text-sm font-medium text-sage-950">More helplines</Text>
+              <Text className="text-sm font-medium text-white">More helplines</Text>
             </Pressable>
           </View>
         </View>
       ) : null}
 
-      <Text className="text-xs font-medium uppercase tracking-widest text-neutral-500">Your result</Text>
+      <Text className="text-xs font-medium uppercase tracking-widest text-sage-800">Your result</Text>
       <View className="mt-3 flex-row items-end">
         <Text className="text-6xl font-semibold tracking-tight text-sage-950">{score}</Text>
-        <Text className="mb-2 ml-1 text-xl text-neutral-400">/ 20</Text>
+        <Text className="mb-2 ml-1 text-xl text-sage-700">/ 20</Text>
       </View>
       <Text className="mt-1 text-2xl font-semibold text-sage-950">{info.label}</Text>
-      <Text className="mt-3 text-base leading-6 text-neutral-600">{info.summary}</Text>
+      <Text className="mt-3 text-base leading-6 text-sage-900">{info.summary}</Text>
 
       <View className="my-8">
         <SeverityScale severity={info.severity} />
@@ -62,7 +62,7 @@ export default function Result() {
       {info.can_book ? (
         <View className="mb-8 rounded-2xl border border-sage-400 bg-sage-50 p-5">
           <Text className="text-lg font-semibold text-sage-950">Talk to a counselor</Text>
-          <Text className="mt-1 text-sm leading-5 text-neutral-500">
+          <Text className="mt-1 text-sm leading-5 text-sage-800">
             Choose a counselor on your campus or one outside it, online or in person.
             {user ? '' : ' Create a free account to book. Your answers will be saved to it.'}
           </Text>

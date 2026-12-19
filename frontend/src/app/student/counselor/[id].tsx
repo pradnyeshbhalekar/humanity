@@ -124,7 +124,7 @@ export default function CounselorProfile() {
       <TopBar backTo="/student/counselors" />
 
       <Text className="text-3xl font-semibold tracking-tight text-sage-950">{counselor.name}</Text>
-      <Text className="mt-1 text-base text-neutral-500">
+      <Text className="mt-1 text-base text-sage-800">
         {counselor.type === 'campus' ? `Campus counselor · ${counselor.institution}` : 'Independent counselor'}
       </Text>
       <View className="mt-3 flex-row flex-wrap">

@@ -12,6 +12,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Wordmark } from '@/components/logo';
+import { INK, PLACEHOLDER } from '@/lib/theme';
+
 function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(' ');
 }
@@ -32,7 +35,7 @@ export function Screen({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-white"
+      className="flex-1 bg-sage"
       style={{ paddingTop: insets.top }}
     >
       {scroll ? (
@@ -44,7 +47,7 @@ export function Screen({
       )}
       {footer ? (
         <View
-          className="border-t border-neutral-200 bg-white"
+          className="border-t border-sage-400 bg-sage"
           style={{ paddingBottom: Math.max(insets.bottom, 12) }}
         >
           <View className="w-full max-w-xl self-center px-5 pt-3">{footer}</View>
@@ -58,10 +61,13 @@ export function TopBar({
   back = true,
   backTo,
   right,
+  brand = true,
 }: {
   back?: boolean;
   backTo?: string;
   right?: React.ReactNode;
+  /** Show the logo when there's no back link. Off on the landing page, which shows the big one. */
+  brand?: boolean;
 }) {
   const goBack = () => {
     if (router.canGoBack()) router.back();
@@ -73,8 +79,10 @@ export function TopBar({
         <Pressable onPress={goBack} hitSlop={12} className="-ml-1 px-1 py-1 active:opacity-50">
           <Text className="text-base text-sage-950">← Back</Text>
         </Pressable>
+      ) : brand ? (
+        <Wordmark />
       ) : (
-        <Text className="text-base font-semibold tracking-tight text-sage-950">humanity</Text>
+        <View />
       )}
       {right}
     </View>
@@ -85,7 +93,7 @@ export function Title({ children, sub }: { children: React.ReactNode; sub?: Reac
   return (
     <View className="mb-6">
       <Text className="text-2xl font-semibold tracking-tight text-sage-950">{children}</Text>
-      {sub ? <Text className="mt-2 text-base leading-6 text-neutral-500">{sub}</Text> : null}
+      {sub ? <Text className="mt-2 text-base leading-6 text-sage-800">{sub}</Text> : null}
     </View>
   );
 }
@@ -102,7 +110,7 @@ export function Section({
   return (
     <View className="mb-8">
       <View className="mb-3 flex-row items-center justify-between">
-        <Text className="text-xs font-medium uppercase tracking-widest text-neutral-500">{title}</Text>
+        <Text className="text-xs font-medium uppercase tracking-widest text-sage-800">{title}</Text>
         {action}
       </View>
       {children}
@@ -111,21 +119,21 @@ export function Section({
 }
 
 export function Divider() {
-  return <View className="my-4 h-px bg-neutral-200" />;
+  return <View className="my-4 h-px bg-sage-400" />;
 }
 
 // ---------- Text ----------
 
 export function Body({ children, muted }: { children: React.ReactNode; muted?: boolean }) {
   return (
-    <Text className={cx('text-base leading-6', muted ? 'text-neutral-500' : 'text-sage-950')}>
+    <Text className={cx('text-base leading-6', muted ? 'text-sage-800' : 'text-sage-950')}>
       {children}
     </Text>
   );
 }
 
 export function Small({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <Text className={cx('text-sm leading-5 text-neutral-500', className)}>{children}</Text>;
+  return <Text className={cx('text-sm leading-5 text-sage-800', className)}>{children}</Text>;
 }
 
 export function TextLink({ children, onPress }: { children: React.ReactNode; onPress: () => void }) {
@@ -157,19 +165,20 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       className={cx(
         'h-12 flex-row items-center justify-center rounded-xl px-5',
-        variant === 'primary' && 'bg-sage active:bg-sage-400',
-        variant === 'secondary' && 'border border-neutral-300 bg-white active:bg-neutral-100',
-        variant === 'ghost' && 'active:bg-neutral-100',
+        variant === 'primary' && 'bg-sage-950 active:bg-sage-800',
+        variant === 'secondary' && 'border border-sage-400 bg-sage-50 active:bg-sage-100',
+        variant === 'ghost' && 'active:bg-sage-200',
         off && 'opacity-40',
         className,
       )}
     >
       {loading ? (
-        <ActivityIndicator color="#1C251B" />
+        <ActivityIndicator color={variant === 'primary' ? '#ffffff' : INK} />
       ) : (
         <Text
           className={cx(
-            'text-base font-medium text-sage-950',
+            'text-base font-medium',
+            variant === 'primary' ? 'text-white' : 'text-sage-950',
           )}
         >
           {title}
@@ -190,17 +199,17 @@ export function Field({
     <View className={cx('mb-4', className)}>
       <Text className="mb-1.5 text-sm font-medium text-sage-950">{label}</Text>
       <TextInput
-        placeholderTextColor="#a3a3a3"
+        placeholderTextColor={PLACEHOLDER}
         multiline={multiline}
         textAlignVertical={multiline ? 'top' : 'center'}
         style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
         className={cx(
-          'rounded-xl border border-neutral-300 bg-white px-4 text-base text-sage-950 focus:border-sage-600',
+          'rounded-xl border border-sage-400 bg-sage-50 px-4 text-base text-sage-950 focus:border-sage-900',
           multiline ? 'min-h-[96px] py-3' : 'h-12',
         )}
         {...props}
       />
-      {hint ? <Text className="mt-1.5 text-sm text-neutral-500">{hint}</Text> : null}
+      {hint ? <Text className="mt-1.5 text-sm text-sage-800">{hint}</Text> : null}
     </View>
   );
 }
@@ -215,7 +224,7 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <View className="flex-row rounded-xl bg-sage-100 p-1">
+    <View className="flex-row rounded-xl bg-sage-400 p-1">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -226,11 +235,11 @@ export function Segmented<T extends string>({
             accessibilityState={{ selected: active }}
             className={cx(
               'h-10 flex-1 items-center justify-center rounded-lg',
-              active && 'bg-white shadow-sm',
+              active && 'bg-sage-50 shadow-sm',
             )}
           >
             <Text
-              className={cx('text-sm font-medium', active ? 'text-sage-950' : 'text-neutral-500')}
+              className={cx('text-sm font-medium', active ? 'text-sage-950' : 'text-sage-900')}
             >
               {o.label}
             </Text>
@@ -261,20 +270,21 @@ export function Chip({
       accessibilityState={{ selected: !!selected, disabled: !!disabled }}
       className={cx(
         'mb-2 mr-2 items-center justify-center rounded-xl border px-4 py-2.5',
-        selected ? 'border-sage-400 bg-sage' : 'border-neutral-300 bg-white',
+        selected ? 'border-sage-950 bg-sage-950' : 'border-sage-400 bg-sage-50',
         disabled && 'opacity-30',
       )}
     >
       <Text
         className={cx(
-          'text-sm font-medium text-sage-950',
+          'text-sm font-medium',
+          selected ? 'text-white' : 'text-sage-950',
           disabled && 'line-through',
         )}
       >
         {label}
       </Text>
       {sub ? (
-        <Text className={cx('text-xs', selected ? 'text-sage-800' : 'text-neutral-500')}>{sub}</Text>
+        <Text className={cx('text-xs', selected ? 'text-sage-200' : 'text-sage-800')}>{sub}</Text>
       ) : null}
     </Pressable>
   );
@@ -296,19 +306,19 @@ export function Toggle({
       onPress={() => onChange(!value)}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: value }}
-      className="mb-2 flex-row items-center rounded-xl border border-neutral-300 px-4 py-3"
+      className="mb-2 flex-row items-center rounded-xl border border-sage-400 bg-sage-50 px-4 py-3"
     >
       <View
         className={cx(
           'mr-3 h-5 w-5 items-center justify-center rounded border',
-          value ? 'border-sage-500 bg-sage' : 'border-neutral-400',
+          value ? 'border-sage-950 bg-sage-950' : 'border-sage-600',
         )}
       >
-        {value ? <Text className="text-xs font-bold text-sage-950">✓</Text> : null}
+        {value ? <Text className="text-xs font-bold text-white">✓</Text> : null}
       </View>
       <View className="flex-1">
         <Text className="text-base text-sage-950">{label}</Text>
-        {description ? <Text className="text-sm text-neutral-500">{description}</Text> : null}
+        {description ? <Text className="text-sm text-sage-800">{description}</Text> : null}
       </View>
     </Pressable>
   );
@@ -325,10 +335,10 @@ export function Card({
   onPress?: () => void;
   className?: string;
 }) {
-  const classes = cx('mb-3 rounded-2xl border border-neutral-200 bg-white p-4', className);
+  const classes = cx('mb-3 rounded-2xl border border-sage-400 bg-sage-50 p-4', className);
   if (onPress) {
     return (
-      <Pressable onPress={onPress} className={cx(classes, 'active:bg-neutral-50')}>
+      <Pressable onPress={onPress} className={cx(classes, 'active:bg-sage-100')}>
         {children}
       </Pressable>
     );
@@ -341,10 +351,10 @@ export function Badge({ label, solid }: { label: string; solid?: boolean }) {
     <View
       className={cx(
         'mb-1 mr-1.5 self-start rounded-full border px-2.5 py-0.5',
-        solid ? 'border-sage bg-sage' : 'border-neutral-300',
+        solid ? 'border-sage-950 bg-sage-950' : 'border-sage-600',
       )}
     >
-      <Text className={cx('text-xs font-medium', solid ? 'text-sage-950' : 'text-neutral-700')}>
+      <Text className={cx('text-xs font-medium', solid ? 'text-white' : 'text-sage-900')}>
         {label}
       </Text>
     </View>
@@ -354,8 +364,8 @@ export function Badge({ label, solid }: { label: string; solid?: boolean }) {
 export function Row({ label, value }: { label: string; value?: React.ReactNode }) {
   if (value === null || value === undefined || value === '') return null;
   return (
-    <View className="flex-row border-b border-neutral-100 py-2.5">
-      <Text className="w-32 text-sm text-neutral-500">{label}</Text>
+    <View className="flex-row border-b border-sage-400 py-2.5">
+      <Text className="w-32 text-sm text-sage-800">{label}</Text>
       <View className="flex-1">
         {typeof value === 'string' || typeof value === 'number' ? (
           <Text className="text-sm text-sage-950">{value}</Text>
@@ -378,7 +388,7 @@ export function ErrorText({ message }: { message?: string | null }) {
 
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <View className="mb-4 rounded-xl bg-sage-100 px-4 py-3">
+    <View className="mb-4 rounded-xl bg-sage-50 px-4 py-3">
       <Text className="text-sm leading-5 text-sage-900">{children}</Text>
     </View>
   );
@@ -387,16 +397,16 @@ export function Notice({ children }: { children: React.ReactNode }) {
 export function Loading() {
   return (
     <View className="items-center py-16">
-      <ActivityIndicator color="#52684E" />
+      <ActivityIndicator color={INK} />
     </View>
   );
 }
 
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <View className="items-center rounded-2xl border border-dashed border-neutral-300 px-6 py-10">
+    <View className="items-center rounded-2xl border border-dashed border-sage-600 px-6 py-10">
       <Text className="text-base font-medium text-sage-950">{title}</Text>
-      {children ? <Text className="mt-1 text-center text-sm text-neutral-500">{children}</Text> : null}
+      {children ? <Text className="mt-1 text-center text-sm text-sage-800">{children}</Text> : null}
     </View>
   );
 }

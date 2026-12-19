@@ -46,7 +46,7 @@ export default function CounselorHome() {
       <Text className="text-2xl font-semibold tracking-tight text-sage-950">
         Hi, {firstName(user?.name)}
       </Text>
-      <Text className="mb-6 mt-1 text-base text-neutral-500">
+      <Text className="mb-6 mt-1 text-base text-sage-800">
         {groups.requests.length
           ? `${groups.requests.length} request${groups.requests.length > 1 ? 's' : ''} waiting for you`
           : 'No new requests'}

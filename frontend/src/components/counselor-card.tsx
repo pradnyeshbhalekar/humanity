@@ -15,13 +15,13 @@ export function CounselorCard({ counselor, onPress }: { counselor: Counselor; on
       <View className="flex-row items-start justify-between">
         <View className="flex-1 pr-3">
           <Text className="text-base font-semibold text-sage-950">{counselor.name}</Text>
-          <Text className="mt-0.5 text-sm text-neutral-500">
+          <Text className="mt-0.5 text-sm text-sage-800">
             {counselor.type === 'campus' ? counselor.institution : 'Independent'} · {counselor.city}
           </Text>
         </View>
-        {onPress ? <Text className="text-lg text-neutral-400">›</Text> : null}
+        {onPress ? <Text className="text-lg text-sage-700">›</Text> : null}
       </View>
-      <Text numberOfLines={2} className="mt-3 text-sm leading-5 text-neutral-700">
+      <Text numberOfLines={2} className="mt-3 text-sm leading-5 text-sage-900">
         {counselor.bio}
       </Text>
       <View className="mt-3 flex-row flex-wrap">

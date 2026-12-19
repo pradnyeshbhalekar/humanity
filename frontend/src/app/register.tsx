@@ -145,7 +145,7 @@ export default function Register() {
       <ErrorText message={error} />
       <Button className="mt-2" title="Create account" loading={busy} onPress={submit} />
 
-      <Text className="mt-6 text-center text-sm text-neutral-500">
+      <Text className="mt-6 text-center text-sm text-sage-800">
         Already have an account?{' '}
         <Text
           className="text-sage-950 underline"

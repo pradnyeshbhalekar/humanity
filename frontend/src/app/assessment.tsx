@@ -52,14 +52,14 @@ export default function AssessmentScreen() {
     return (
       <Screen>
         <TopBar backTo="/" />
-        <Text className="text-xs font-medium uppercase tracking-widest text-neutral-500">
+        <Text className="text-xs font-medium uppercase tracking-widest text-sage-800">
           Beck Hopelessness Scale
         </Text>
         <Text className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-sage-950">
           A short check-in about how you see the future
         </Text>
-        <Text className="mt-4 text-base leading-6 text-neutral-500">{BHS_INSTRUCTIONS}</Text>
-        <View className="mt-6 rounded-2xl border border-neutral-200 p-4">
+        <Text className="mt-4 text-base leading-6 text-sage-800">{BHS_INSTRUCTIONS}</Text>
+        <View className="mt-6 rounded-2xl border border-sage-400 bg-sage-50 p-4">
           <Small>• 20 statements, about 3 minutes</Small>
           <Small className="mt-1">• There are no right or wrong answers</Small>
           <Small className="mt-1">
@@ -112,8 +112,8 @@ export default function AssessmentScreen() {
         </Small>
         <Small>{answers.filter((a) => a !== null).length} answered</Small>
       </View>
-      <View className="h-1 overflow-hidden rounded-full bg-sage-100">
-        <View className="h-1 bg-sage-600" style={{ width: `${((index + 1) / TOTAL) * 100}%` }} />
+      <View className="h-1 overflow-hidden rounded-full bg-sage-50">
+        <View className="h-1 bg-sage-900" style={{ width: `${((index + 1) / TOTAL) * 100}%` }} />
       </View>
 
       <Text className="mt-10 min-h-[120px] text-2xl font-medium leading-9 tracking-tight text-sage-950">
@@ -134,18 +134,18 @@ export default function AssessmentScreen() {
               accessibilityState={{ checked: selected }}
               className={
                 selected
-                  ? 'mb-3 h-14 flex-row items-center rounded-xl border border-sage-400 bg-sage px-5'
-                  : 'mb-3 h-14 flex-row items-center rounded-xl border border-neutral-300 bg-white px-5 active:bg-neutral-50'
+                  ? 'mb-3 h-14 flex-row items-center rounded-xl border border-sage-950 bg-sage-950 px-5'
+                  : 'mb-3 h-14 flex-row items-center rounded-xl border border-sage-400 bg-sage-50 px-5 active:bg-sage-100'
               }
             >
               <View
                 className={
                   selected
-                    ? 'mr-3 h-4 w-4 rounded-full border-4 border-sage-950 bg-white'
-                    : 'mr-3 h-4 w-4 rounded-full border border-neutral-400'
+                    ? 'mr-3 h-4 w-4 rounded-full border-4 border-white bg-sage-950'
+                    : 'mr-3 h-4 w-4 rounded-full border border-sage-600'
                 }
               />
-              <Text className={selected ? 'text-base font-medium text-sage-950' : 'text-base text-sage-950'}>
+              <Text className={selected ? 'text-base font-medium text-white' : 'text-base text-sage-950'}>
                 {o.label}
               </Text>
             </Pressable>

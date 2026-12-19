@@ -43,9 +43,9 @@ export default function StudentAppointment() {
         <>
           {booked && a.status === 'pending' ? <Notice>Request sent to {a.counselor.name}.</Notice> : null}
 
-          <Text className="text-xs font-medium uppercase tracking-widest text-neutral-500">Session with</Text>
+          <Text className="text-xs font-medium uppercase tracking-widest text-sage-800">Session with</Text>
           <Text className="mt-2 text-3xl font-semibold tracking-tight text-sage-950">{a.counselor.name}</Text>
-          <Text className="mt-1 text-base text-neutral-500">
+          <Text className="mt-1 text-base text-sage-800">
             {formatDate(a.scheduled_at)} · {formatTime(a.time)} IST
           </Text>
           <View className="mt-3 flex-row flex-wrap">
@@ -53,7 +53,7 @@ export default function StudentAppointment() {
             <Badge label={a.mode === 'online' ? 'Online' : 'In person'} />
           </View>
 
-          <Text className="mt-5 text-base leading-6 text-neutral-700">{NEXT_STEP[a.status]}</Text>
+          <Text className="mt-5 text-base leading-6 text-sage-900">{NEXT_STEP[a.status]}</Text>
 
           {a.status === 'accepted' && a.mode === 'online' && a.meeting_link ? (
             <Button className="mt-5" title="Join meeting" onPress={() => Linking.openURL(a.meeting_link!)} />

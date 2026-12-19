@@ -1,6 +1,6 @@
-# Humanity API (Flask)
+# Positive Campus API (Flask)
 
-Backend for the Humanity app. The API contract is `../API.md`.
+Backend for the Positive Campus app. The API contract is `../API.md`.
 
 Stack: Flask 3.1, Flask-SQLAlchemy 3.1, Flask-Migrate (Alembic), psycopg 3, Postgres on Neon, PyJWT.
 

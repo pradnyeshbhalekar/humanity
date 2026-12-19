@@ -10,17 +10,17 @@ export function SeverityScale({ severity }: { severity: string }) {
         const active = s.severity === severity;
         return (
           <View key={s.severity} className={i < SEVERITIES.length - 1 ? 'mr-1 flex-1' : 'flex-1'}>
-            <View className={active ? 'h-2 rounded-full bg-sage-700' : 'h-2 rounded-full bg-sage-100'} />
+            <View className={active ? 'h-2 rounded-full bg-sage-950' : 'h-2 rounded-full bg-sage-50'} />
             <Text
               className={
                 active
                   ? 'mt-2 text-xs font-semibold text-sage-950'
-                  : 'mt-2 text-xs text-neutral-400'
+                  : 'mt-2 text-xs text-sage-800'
               }
             >
               {s.label}
             </Text>
-            <Text className="text-xs text-neutral-400">{s.range}</Text>
+            <Text className="text-xs text-sage-800">{s.range}</Text>
           </View>
         );
       })}

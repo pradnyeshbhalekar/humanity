@@ -22,12 +22,12 @@ export function useHelplines() {
 export function HelplineList({ limit }: { limit?: number }) {
   const helplines = useHelplines();
   return (
-    <View className="overflow-hidden rounded-2xl border border-neutral-200">
+    <View className="overflow-hidden rounded-2xl border border-sage-400 bg-sage-50">
       {helplines.slice(0, limit).map((h, i) => (
-        <View key={h.name} className={i > 0 ? 'border-t border-neutral-200 p-4' : 'p-4'}>
+        <View key={h.name} className={i > 0 ? 'border-t border-sage-400 p-4' : 'p-4'}>
           <Text className="text-base font-semibold text-sage-950">{h.name}</Text>
           {h.hours || h.description ? (
-            <Text className="mt-0.5 text-sm text-neutral-500">
+            <Text className="mt-0.5 text-sm text-sage-800">
               {[h.description, h.hours].filter(Boolean).join(' · ')}
             </Text>
           ) : null}
@@ -38,7 +38,7 @@ export function HelplineList({ limit }: { limit?: number }) {
                 onPress={() => call(n.tel)}
                 accessibilityRole="link"
                 accessibilityLabel={`Call ${h.name} on ${n.display}`}
-                className="mb-1 mr-2 rounded-xl border border-sage-500 px-3.5 py-2 active:bg-sage-100"
+                className="mb-1 mr-2 rounded-xl border border-sage-600 px-3.5 py-2 active:bg-sage-200"
               >
                 <Text className="text-sm font-medium text-sage-950">Call {n.display}</Text>
               </Pressable>

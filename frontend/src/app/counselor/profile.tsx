@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
 
+import { CalendarStatus } from '@/components/calendar-status';
 import { CounselorCard } from '@/components/counselor-card';
 import {
   CounselorForm,
@@ -48,7 +49,8 @@ export default function CounselorProfileScreen() {
   return (
     <Screen>
       <TopBar backTo="/counselor" />
-      <Title sub={user?.email}>Your profile</Title>
+      <Title sub={`Signed in with Google as ${user?.email ?? ''}`}>Your profile</Title>
+      <CalendarStatus />
 
       {preview ? (
         <Section title="How students see you">

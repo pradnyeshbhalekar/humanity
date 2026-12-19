@@ -26,6 +26,16 @@ def parse_origins(value: str | None):
     return [origin.strip() for origin in value.split(",") if origin.strip()]
 
 
+def parse_list(value: str | None) -> list[str]:
+    return [item.strip() for item in (value or "").split(",") if item.strip()]
+
+
+def env(name: str, default: str | None = None) -> str | None:
+    """A trimmed environment variable; blank counts as unset."""
+    value = (os.environ.get(name) or "").strip()
+    return value or default
+
+
 def load_config() -> dict:
     return {
         "SECRET_KEY": os.environ.get("SECRET_KEY") or DEV_SECRET_KEY,
@@ -36,4 +46,12 @@ def load_config() -> dict:
         "CORS_ORIGINS": parse_origins(os.environ.get("CORS_ORIGINS")),
         "JWT_EXPIRES_DAYS": 7,
         "MAX_CONTENT_LENGTH": 1024 * 1024,
+        # Google sign-in (OAuth web client) and Calendar sync. See README "Google sign-in and Calendar setup".
+        "GOOGLE_CLIENT_ID": env("GOOGLE_CLIENT_ID"),
+        "GOOGLE_CLIENT_SECRET": env("GOOGLE_CLIENT_SECRET"),
+        "GOOGLE_REDIRECT_URI": env("GOOGLE_REDIRECT_URI", "http://localhost:8000/api/auth/google/callback"),
+        # Where the API may send the browser back after sign-in (URL prefixes).
+        "APP_REDIRECT_PREFIXES": parse_list(env("APP_REDIRECT_PREFIXES", "http://localhost:8081,positivecampus://")),
+        # Fernet key that encrypts Google refresh tokens at rest. Unset: Calendar sync is off.
+        "TOKEN_ENCRYPTION_KEY": env("TOKEN_ENCRYPTION_KEY"),
     }

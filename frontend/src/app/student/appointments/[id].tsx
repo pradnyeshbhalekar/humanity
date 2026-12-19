@@ -55,6 +55,16 @@ export default function StudentAppointment() {
 
           <Text className="mt-5 text-base leading-6 text-sage-900">{NEXT_STEP[a.status]}</Text>
 
+          {a.in_calendar && (a.status === 'pending' || a.status === 'accepted') ? (
+            <View className="mt-5">
+              <Notice>
+                It’s in your Google Calendar ({a.student.email})
+                {a.mode === 'online' && a.meeting_link ? ', with the Google Meet link.' : '.'}
+                {a.status === 'pending' ? ' It stays marked as requested until the counselor confirms.' : ''}
+              </Notice>
+            </View>
+          ) : null}
+
           {a.status === 'accepted' && a.mode === 'online' && a.meeting_link ? (
             <Button className="mt-5" title="Join meeting" onPress={() => Linking.openURL(a.meeting_link!)} />
           ) : null}
@@ -64,6 +74,7 @@ export default function StudentAppointment() {
             <Row label="Where" value={a.mode === 'offline' ? (a.location ?? a.counselor.address) : null} />
             <Row label="Counselor's note" value={a.counselor_message} />
             <Row label="Your message" value={a.note} />
+            <Row label="Counselor's email" value={a.counselor.email} />
             <Row label="Counselor based in" value={a.counselor.city} />
           </View>
 

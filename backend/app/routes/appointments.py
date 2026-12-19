@@ -5,7 +5,7 @@ from psycopg import errors as pg_errors
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 
-from .. import bhs
+from .. import bhs, calendar_sync
 from ..auth import login_required, role_required
 from ..errors import ApiError
 from ..extensions import db
@@ -59,6 +59,8 @@ def _slot_taken(counselor_id: int, scheduled_at: datetime) -> bool:
 @role_required("student")
 def create_appointment():
     student: User = g.user
+    if not student.profile_complete:
+        raise ApiError(403, "Finish your profile first")
     assessment = _latest_assessment(student.id)
     if assessment is None or assessment.severity not in bhs.BOOKABLE_SEVERITIES:
         raise ApiError(403, "Booking is available when your latest assessment result is moderate or severe")
@@ -94,6 +96,7 @@ def create_appointment():
         mode=mode,
         scheduled_at=scheduled_at,
         note=note,
+        location=profile.address if mode == "offline" else None,
     )
     db.session.add(appointment)
     try:
@@ -105,6 +108,8 @@ def create_appointment():
         if isinstance(exc.orig, pg_errors.UniqueViolation) and getattr(diag, "constraint_name", None) == ACTIVE_SLOT_INDEX:
             raise ApiError(409, SLOT_TAKEN)
         raise
+    # The slot is ours now; mirror it into the counselor's Google Calendar (never fails the request).
+    calendar_sync.sync(appointment)
     return {"appointment": appointment.to_dict()}, 201
 
 
@@ -163,12 +168,17 @@ def update_appointment(appointment_id: int):
         _require_status(appointment, ("pending",), "accepted")
         message = optional_str(data, "message", "Message", 1000)
         if appointment.mode == "online":
-            link = optional_str(data, "meeting_link", "Meeting link", 500)
+            # The link sent, else the Google Meet made at booking.
+            link = optional_str(data, "meeting_link", "Meeting link", 500) or appointment.meeting_link
             if not link:
                 raise ApiError(400, "Add a meeting link to accept an online session")
             appointment.meeting_link = link
         else:
-            location = optional_str(data, "location", "Location", 255) or appointment.counselor.counselor_profile.address
+            location = (
+                optional_str(data, "location", "Location", 255)
+                or appointment.location
+                or appointment.counselor.counselor_profile.address
+            )
             if not location:
                 raise ApiError(400, "Add a location (or set your address) to accept an offline session")
             appointment.location = location
@@ -204,4 +214,6 @@ def update_appointment(appointment_id: int):
         appointment.status = "cancelled"
 
     db.session.commit()
+    if action != "complete":
+        calendar_sync.sync(appointment)
     return {"appointment": appointment.to_dict()}

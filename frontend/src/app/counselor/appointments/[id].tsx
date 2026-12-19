@@ -64,6 +64,9 @@ export default function CounselorAppointment() {
       <View className="mb-8 mt-3 flex-row flex-wrap">
         <Badge label={STATUS_LABEL[a.status]} solid={a.status === 'accepted'} />
         <Badge label={a.mode === 'online' ? 'Online' : 'In person'} />
+        {a.in_calendar && (a.status === 'pending' || a.status === 'accepted') ? (
+          <Badge label="In your Google Calendar" />
+        ) : null}
       </View>
 
       <Section title="Student">
@@ -209,6 +212,11 @@ function RespondForm({
           onChangeText={setLink}
           autoCapitalize="none"
           keyboardType="url"
+          hint={
+            a.in_calendar && a.meeting_link
+              ? 'Google Meet link made with the calendar event. Replace it if you use another app.'
+              : undefined
+          }
         />
       ) : (
         <Field label="Where to meet" placeholder="Room / address" value={location} onChangeText={setLocation} />

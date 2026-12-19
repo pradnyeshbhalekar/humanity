@@ -17,6 +17,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import bhs
+from .crypto import decrypt_token
 from .extensions import db
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -57,7 +58,10 @@ class User(db.Model):
     role: Mapped[str] = mapped_column(String(16))
     name: Mapped[str] = mapped_column(String(120))
     email: Mapped[str] = mapped_column(String(254), unique=True)  # stored trimmed + lower-cased
-    password_hash: Mapped[str] = mapped_column(String(255))
+    # Google account id (the ID token's `sub`). Set at the first Google sign-in.
+    google_sub: Mapped[str | None] = mapped_column(String(255), unique=True)
+    # Counselors only: Google refresh token for Calendar sync, Fernet-encrypted (see crypto.py).
+    google_refresh_token: Mapped[str | None] = mapped_column(Text)
     phone: Mapped[str | None] = mapped_column(String(32))
     # Student: their college. Counselor: campus name for campus counselors, NULL for external ones.
     institution: Mapped[str | None] = mapped_column(String(200))
@@ -75,6 +79,22 @@ class User(db.Model):
         CheckConstraint(f"study_year IS NULL OR study_year BETWEEN 1 AND {MAX_STUDY_YEAR}", name="study_year"),
     )
 
+    @property
+    def profile_complete(self) -> bool:
+        if self.role == "counselor":
+            return self.counselor_profile is not None
+        return bool(self.institution and self.degree and self.study_year)
+
+    def calendar_refresh_token(self) -> str | None:
+        """Decrypted refresh token when this counselor's Google Calendar is connected, else None."""
+        if self.role != "counselor":
+            return None
+        return decrypt_token(self.google_refresh_token)
+
+    @property
+    def calendar_connected(self) -> bool:
+        return self.calendar_refresh_token() is not None
+
     def to_dict(self) -> dict:
         return {
             "id": self.id,
@@ -86,7 +106,9 @@ class User(db.Model):
             "degree": self.degree,
             "year": self.study_year,
             "created_at": iso(self.created_at),
-            "counselor": self.counselor_dict() if self.role == "counselor" else None,
+            "profile_complete": self.profile_complete,
+            "calendar_connected": self.calendar_connected,
+            "counselor": self.counselor_dict() if self.role == "counselor" and self.counselor_profile else None,
         }
 
     def counselor_dict(self) -> dict:
@@ -94,6 +116,7 @@ class User(db.Model):
         return {
             "id": self.id,
             "name": self.name,
+            "email": self.email,
             "type": profile.type,
             "institution": self.institution if profile.type == "campus" else None,
             "bio": profile.bio,
@@ -188,6 +211,8 @@ class Appointment(db.Model):
     counselor_message: Mapped[str | None] = mapped_column(Text)
     meeting_link: Mapped[str | None] = mapped_column(String(500))
     location: Mapped[str | None] = mapped_column(String(255))
+    # The event in the counselor's primary Google Calendar, while one exists.
+    google_event_id: Mapped[str | None] = mapped_column(String(1024))
     created_at: Mapped[datetime] = _timestamp()
     updated_at: Mapped[datetime] = _timestamp(onupdate=utcnow)
 
@@ -223,6 +248,7 @@ class Appointment(db.Model):
             "counselor_message": self.counselor_message,
             "meeting_link": self.meeting_link,
             "location": self.location,
+            "in_calendar": self.google_event_id is not None,
             "created_at": iso(self.created_at),
             "updated_at": iso(self.updated_at),
             "counselor": self.counselor.counselor_dict(),

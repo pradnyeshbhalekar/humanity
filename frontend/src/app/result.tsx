@@ -16,7 +16,7 @@ export default function Result() {
 
   const findCounselor = () => {
     if (user?.role === 'student') router.push('/student/counselors');
-    else router.push({ pathname: '/register', params: { next: '/student/counselors' } });
+    else router.push({ pathname: '/login', params: { next: '/student/counselors' } });
   };
 
   return (
@@ -64,17 +64,9 @@ export default function Result() {
           <Text className="text-lg font-semibold text-sage-950">Talk to a counselor</Text>
           <Text className="mt-1 text-sm leading-5 text-sage-800">
             Choose a counselor on your campus or one outside it, online or in person.
-            {user ? '' : ' Create a free account to book. Your answers will be saved to it.'}
+            {user ? '' : ' Sign in with Google to book. Your answers will be saved to your account.'}
           </Text>
           <Button className="mt-4" title="Find a counselor" onPress={findCounselor} />
-          {!user ? (
-            <Button
-              className="mt-2"
-              variant="ghost"
-              title="I already have an account"
-              onPress={() => router.push({ pathname: '/login', params: { next: '/student/counselors' } })}
-            />
-          ) : null}
         </View>
       ) : (
         <View className="mb-8">

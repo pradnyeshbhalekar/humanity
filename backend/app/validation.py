@@ -7,7 +7,6 @@ from flask import request
 
 from .errors import ApiError
 
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -70,16 +69,6 @@ def required_int(data: dict, key: str, label: str, minimum: int, maximum: int) -
 def normalize_institution(value: str | None) -> str | None:
     """Trim and collapse inner whitespace so campus matching is predictable."""
     return " ".join(value.split()) if value else value
-
-
-def email_field(data: dict) -> str:
-    value = data.get("email")
-    if not isinstance(value, str) or not value.strip():
-        raise ApiError(400, "Email is required")
-    value = value.strip().lower()
-    if len(value) > 254 or not EMAIL_RE.match(value):
-        raise ApiError(400, "Enter a valid email address")
-    return value
 
 
 def parse_date(value, label: str = "date") -> date:

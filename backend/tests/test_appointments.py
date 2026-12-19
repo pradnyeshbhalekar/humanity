@@ -1,11 +1,11 @@
 import pytest
 
 from app.routes import appointments as appointments_module
-from tests.conftest import auth, ist_date, register_counselor, register_student, submit_assessment
+from tests.conftest import auth, ist_date, new_user, register_counselor, register_student, submit_assessment
 
 APPOINTMENT_KEYS = [
     "id", "status", "mode", "date", "time", "scheduled_at", "note", "counselor_message",
-    "meeting_link", "location", "created_at", "updated_at", "counselor", "student", "assessment",
+    "meeting_link", "location", "in_calendar", "created_at", "updated_at", "counselor", "student", "assessment",
 ]
 
 
@@ -70,12 +70,32 @@ def test_booking_response_shape(client, people):
     assert appointment["scheduled_at"] == f"{day}T09:00:00+05:30"
     assert appointment["note"] == "Need to talk"
     assert appointment["counselor_message"] is None and appointment["meeting_link"] is None
+    assert appointment["location"] is None  # online
+    assert appointment["in_calendar"] is False  # this counselor has not connected Google Calendar
     assert appointment["assessment"]["id"] == latest["id"]  # the latest one is attached
     assert appointment["counselor"]["id"] == people["counselor_id"]
     assert appointment["student"] == {
         key: people["student_user"][key] for key in ("id", "name", "email", "phone", "institution", "degree", "year")
     }
     assert appointment["created_at"].endswith("+05:30") and appointment["updated_at"].endswith("+05:30")
+
+
+def test_offline_booking_defaults_location_to_counselor_address(client, people):
+    appointment = booked(client, people, mode="offline")
+    assert appointment["location"] == "Student Wellness Centre, Hostel 4"
+
+
+def test_student_must_finish_profile_before_booking(client, people):
+    token, _ = new_user(client, "student")
+    submit_assessment(client, token, 15)
+    response = book(client, token, people["counselor_id"])
+    assert response.status_code == 403
+    assert response.get_json() == {"error": "Finish your profile first"}
+
+    # A counselor who has not set up a profile cannot be booked.
+    _, bare_counselor = new_user(client, "counselor")
+    submit_assessment(client, people["student"], 15)
+    assert book(client, people["student"], bare_counselor["id"]).status_code == 404
 
 
 def test_double_booking_is_409_until_slot_frees(client, people):

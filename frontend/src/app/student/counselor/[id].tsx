@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 
 import { modesLabel } from '@/components/counselor-card';
 import {
@@ -135,6 +135,18 @@ export default function CounselorProfile() {
       <Text className="mt-5 text-base leading-6 text-sage-900">{counselor.bio}</Text>
 
       <View className="mb-8 mt-6">
+        <Row
+          label="Email"
+          value={
+            <Text
+              accessibilityRole="link"
+              onPress={() => Linking.openURL(`mailto:${counselor.email}`)}
+              className="text-sm text-sage-950 underline"
+            >
+              {counselor.email}
+            </Text>
+          }
+        />
         <Row label="Based in" value={counselor.city} />
         <Row label="Sessions" value={modesLabel(counselor)} />
         <Row label="Qualifications" value={counselor.qualifications} />
@@ -204,8 +216,9 @@ export default function CounselorProfile() {
             maxLength={500}
           />
           <Small>
-            The counselor will see your name, contact details and check-in result. They’ll confirm the session
-            {mode === 'online' ? ' and send you a meeting link.' : ' and the place to meet.'}
+            The time is held for you as soon as you request it. If the counselor uses Google Calendar, you’ll
+            also get an invite in your Google Calendar{mode === 'online' ? ' with a Google Meet link' : ''}.
+            They’ll see your name, contact details and check-in result, and confirm the session.
           </Small>
         </>
       )}

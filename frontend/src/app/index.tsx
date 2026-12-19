@@ -14,7 +14,7 @@ export default function Landing() {
       <TopBar
         back={false}
         brand={false}
-        right={<TextLink onPress={() => router.push('/login')}>Log in</TextLink>}
+        right={<TextLink onPress={() => router.push('/login')}>Sign in</TextLink>}
       />
 
       <View className="pb-12 pt-4">
@@ -37,8 +37,8 @@ export default function Landing() {
         <Button
           className="mt-3"
           variant="secondary"
-          title="Create an account"
-          onPress={() => router.push('/register')}
+          title="Sign in with Google"
+          onPress={() => router.push('/login')}
         />
       </View>
 
@@ -60,7 +60,7 @@ export default function Landing() {
           Are you a counselor?{' '}
           <Text
             className="text-sage-950 underline"
-            onPress={() => router.push({ pathname: '/register', params: { role: 'counselor' } })}
+            onPress={() => router.push({ pathname: '/login', params: { role: 'counselor' } })}
           >
             Join as a counselor
           </Text>

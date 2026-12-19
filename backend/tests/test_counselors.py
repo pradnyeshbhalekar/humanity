@@ -1,6 +1,6 @@
 import pytest
 
-from tests.conftest import auth, ist_date, register_counselor, register_student, submit_assessment
+from tests.conftest import auth, ist_date, new_user, register_counselor, register_student, submit_assessment
 
 
 @pytest.fixture
@@ -112,3 +112,19 @@ def test_booked_slots(client, directory):
     assert client.get(f"/api/counselors/{ids['iitb']}/booked?date=22-12-2026", headers=auth(student)).status_code == 400
     assert client.get(f"/api/counselors/{ids['iitb']}/booked?date=2026-02-30", headers=auth(student)).status_code == 400
     assert client.get(f"/api/counselors/99999/booked?date={day}", headers=auth(student)).status_code == 404
+
+
+def test_counselor_email_and_profileless_counselors_hidden(client, directory):
+    student, counselor, ids = directory
+    detail = client.get(f"/api/counselors/{ids['pune']}", headers=auth(student)).get_json()["counselor"]
+    assert detail["email"].startswith("counselor") and detail["email"].endswith("@example.in")
+    assert all("email" in c for c in client.get("/api/counselors", headers=auth(student)).get_json()["counselors"])
+
+    _, bare = new_user(client, "counselor")  # signed in with Google, no profile yet
+    assert bare["id"] not in listed(client, student) and bare["id"] not in listed(client, counselor)
+    assert client.get(f"/api/counselors/{bare['id']}", headers=auth(student)).status_code == 404
+    assert client.get(f"/api/counselors/{bare['id']}/booked?date={ist_date(1)}", headers=auth(student)).status_code == 404
+
+    # A student who has not finished their profile (no institution) only sees external counselors.
+    incomplete, _ = new_user(client, "student")
+    assert listed(client, incomplete) == sorted([ids["blr"], ids["pune"]])

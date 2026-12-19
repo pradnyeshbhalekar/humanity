@@ -14,6 +14,7 @@ export type AppointmentStatus = 'pending' | 'accepted' | 'declined' | 'cancelled
 export type Counselor = {
   id: number;
   name: string;
+  email: string; // their Google account email
   type: CounselorType;
   institution: string | null;
   bio: string;
@@ -36,7 +37,11 @@ export type User = {
   degree: string | null; // students only
   year: number | null; // students only: year of study 1..6 (6 = sixth year or later)
   created_at: string;
-  counselor: Counselor | null;
+  // False right after a first Google sign-in, until onboarding saves the required fields.
+  profile_complete: boolean;
+  // Counselors: Google Calendar access granted, so bookings land in their calendar. False for students.
+  calendar_connected: boolean;
+  counselor: Counselor | null; // null until a counselor finishes their profile
 };
 
 export type Assessment = {
@@ -70,6 +75,7 @@ export type Appointment = {
   counselor_message: string | null;
   meeting_link: string | null;
   location: string | null;
+  in_calendar: boolean; // an event exists in the counselor's Google Calendar (student invited)
   created_at: string;
   updated_at: string;
   counselor: Counselor;
@@ -91,17 +97,6 @@ export type CounselorFields = Pick<
   Partial<Pick<Counselor, 'qualifications' | 'experience_years' | 'languages' | 'address'>> & {
     institution?: string | null;
   };
-
-export type RegisterInput = {
-  role: Role;
-  name: string;
-  email: string;
-  password: string;
-  phone?: string;
-  institution?: string | null;
-  degree?: string;
-  year?: number;
-} & Partial<Omit<CounselorFields, 'institution'>>;
 
 // ---------- Base URL ----------
 
@@ -167,10 +162,12 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 // ---------- Endpoints ----------
 
 export const api = {
-  register: (input: RegisterInput) =>
-    request<{ token: string; user: User }>('POST', '/auth/register', input),
-  login: (email: string, password: string) =>
-    request<{ token: string; user: User }>('POST', '/auth/login', { email, password }),
+  // Google sign-in: the browser goes to this URL, and the API sends it back to `redirect`
+  // with #ticket=… (or #error=…). See API.md "Auth (Google sign-in)".
+  googleStartUrl: (role: Role, redirect: string) =>
+    `${API_URL}/api/auth/google/start?${new URLSearchParams({ role, redirect }).toString()}`,
+  exchangeTicket: (ticket: string) =>
+    request<{ token: string; user: User }>('POST', '/auth/google/exchange', { ticket }),
   me: () => request<{ user: User }>('GET', '/auth/me'),
   updateMe: (fields: Partial<User> & Partial<CounselorFields>) =>
     request<{ user: User }>('PUT', '/auth/me', fields),

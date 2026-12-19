@@ -1,15 +1,27 @@
-from flask import Blueprint, g
-from psycopg import errors as pg_errors
+import hmac
+import secrets
+from urllib.parse import quote
+
+from flask import Blueprint, current_app, g, redirect, request
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from werkzeug.security import check_password_hash, generate_password_hash
 
-from ..auth import create_token, login_required
+from .. import google_api
+from ..auth import (
+    create_oauth_state,
+    create_sign_in_ticket,
+    create_token,
+    login_required,
+    read_oauth_state,
+    read_sign_in_ticket,
+    read_stale_oauth_state,
+    STATE_LIFETIME,
+)
+from ..crypto import encrypt_token
 from ..errors import ApiError
 from ..extensions import db
 from ..models import COUNSELOR_TYPES, MAX_STUDY_YEAR, ROLES, CounselorProfile, User
 from ..validation import (
-    email_field,
     json_body,
     normalize_institution,
     optional_bool,
@@ -21,8 +33,11 @@ from ..validation import (
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
-MIN_PASSWORD = 8
-MAX_PASSWORD = 128
+# Cookie holding the OAuth state nonce, scoped to the Google sign-in routes.
+STATE_COOKIE = "pc_google_state"
+STATE_COOKIE_PATH = "/api/auth/google"
+
+MAX_REDIRECT_LENGTH = 2000
 
 PROFILE_FIELDS = (
     "type",
@@ -83,76 +98,170 @@ def year_field(data: dict) -> int:
     return required_int(data, "year", "Year of study", 1, MAX_STUDY_YEAR)
 
 
-def password_field(data: dict) -> str:
-    password = data.get("password")
-    if not isinstance(password, str) or len(password) < MIN_PASSWORD:
-        raise ApiError(400, f"Password must be at least {MIN_PASSWORD} characters")
-    if len(password) > MAX_PASSWORD:
-        raise ApiError(400, f"Password must be at most {MAX_PASSWORD} characters")
-    return password
+# ---------- Google sign-in ----------
 
 
-def email_taken(email: str) -> bool:
-    return db.session.execute(select(User.id).where(User.email == email)).first() is not None
+def redirect_allowed(url) -> bool:
+    """`url` must start with one of APP_REDIRECT_PREFIXES. A prefix that does not end in "/" or "://"
+    must be followed by "/", "?", "#" or nothing, so http://localhost:8081 does not allow
+    http://localhost:8081.evil.example."""
+    if not isinstance(url, str) or not url or len(url) > MAX_REDIRECT_LENGTH:
+        return False
+    if any(ch.isspace() or ord(ch) < 32 for ch in url):
+        return False
+    for prefix in current_app.config["APP_REDIRECT_PREFIXES"]:
+        if not url.startswith(prefix):
+            continue
+        if prefix.endswith(("/", "://")) or url[len(prefix):len(prefix) + 1] in ("", "/", "?", "#"):
+            return True
+    return False
 
 
-@bp.post("/register")
-def register():
-    data = json_body()
-    role = data.get("role")
+def back_to_app(app_url: str, **fragment):
+    """302 to the app with values in the URL fragment (never sent to any server)."""
+    base = app_url.split("#", 1)[0]
+    query = "&".join(f"{key}={quote(str(value), safe='')}" for key, value in fragment.items())
+    return redirect(f"{base}#{query}", 302)
+
+
+@bp.get("/google/start")
+def google_start():
+    role = request.args.get("role", "").strip() or "student"
     if role not in ROLES:
         raise ApiError(400, "role must be 'student' or 'counselor'")
-    name = required_str(data, "name", "Name", 120)
-    email = email_field(data)
-    password = password_field(data)
-    phone = optional_str(data, "phone", "Phone", 32)
-
-    profile = None
-    degree = study_year = None
-    if role == "student":
-        institution = normalize_institution(required_str(data, "institution", "Institution", 200))
-        degree = degree_field(data)
-        study_year = year_field(data)
-    else:
-        fields = parse_counselor_fields(data)
-        institution = fields.pop("institution")
-        profile = CounselorProfile(**fields)
-
-    if email_taken(email):
-        raise ApiError(409, "An account with this email already exists")
-
-    user = User(
-        role=role,
-        name=name,
-        email=email,
-        password_hash=generate_password_hash(password),
-        phone=phone,
-        institution=institution,
-        degree=degree,
-        study_year=study_year,
-        counselor_profile=profile,
+    app_url = request.args.get("redirect", "").strip()
+    if not redirect_allowed(app_url):
+        raise ApiError(400, "redirect must be one of the app URLs allowed by APP_REDIRECT_PREFIXES")
+    if not google_api.is_configured():
+        raise ApiError(503, "Google sign-in is not configured on the server")
+    nonce = secrets.token_urlsafe(24)
+    response = redirect(google_api.build_auth_url(role, create_oauth_state(role, app_url, nonce)), 302)
+    # Ties the sign-in to this browser. Lax: sent on Google's top-level redirect back to the callback.
+    response.set_cookie(
+        STATE_COOKIE,
+        nonce,
+        max_age=int(STATE_LIFETIME.total_seconds()),
+        path=STATE_COOKIE_PATH,
+        httponly=True,
+        samesite="Lax",
+        secure=request.is_secure,
     )
+    return response
+
+
+def _same_browser(state: dict) -> bool:
+    cookie = request.cookies.get(STATE_COOKIE, "")
+    return bool(cookie) and hmac.compare_digest(cookie, str(state.get("nonce", "")))
+
+
+class SignInFailed(Exception):
+    """Ends the callback with a redirect to <app>#error=<message>."""
+
+
+def _store_calendar_access(user: User, tokens: dict) -> None:
+    """Counselors only: keep the refresh token when Calendar access was granted. A sign-in that
+    returns no refresh token (or no calendar scope) leaves the stored one alone."""
+    if user.role != "counselor":
+        return
+    granted = str(tokens.get("scope") or "").split()
+    refresh_token = tokens.get("refresh_token")
+    if google_api.CALENDAR_SCOPE not in granted or not refresh_token:
+        return
+    encrypted = encrypt_token(refresh_token)
+    if encrypted is None:
+        current_app.logger.warning(
+            "TOKEN_ENCRYPTION_KEY is missing or invalid: not storing Google Calendar access for user %s", user.id
+        )
+        return
+    user.google_refresh_token = encrypted
+
+
+def _user_for_google_account(claims: dict, role: str) -> User:
+    if not claims.get("email_verified"):
+        raise SignInFailed("Your Google account's email address is not verified")
+    sub = str(claims.get("sub") or "")
+    email = str(claims.get("email") or "").strip().lower()
+    if not sub or not email or len(email) > 254:
+        raise SignInFailed("Google did not share a usable email address")
+
+    user = db.session.execute(select(User).where(User.google_sub == sub)).scalar_one_or_none()
+    if user is not None:
+        return user
+    user = db.session.execute(select(User).where(User.email == email)).scalar_one_or_none()
+    if user is not None:
+        if user.google_sub is not None:
+            raise SignInFailed("This email address is linked to a different Google account")
+        user.google_sub = sub  # first Google sign-in for an existing account: link it
+        return user
+
+    name = " ".join(str(claims.get("name") or "").split())[:120] or email.split("@", 1)[0][:120]
+    user = User(role=role, name=name, email=email, google_sub=sub)
     db.session.add(user)
+    return user
+
+
+@bp.get("/google/callback")
+def google_callback():
+    raw_state = request.args.get("state")
+    state = read_oauth_state(raw_state)
+    if state is None or state.get("role") not in ROLES or not redirect_allowed(state.get("redirect")):
+        stale = read_stale_oauth_state(raw_state)
+        if stale is None or not redirect_allowed(stale.get("redirect")):
+            # Nothing we signed: there is no trusted place to send the browser back to.
+            raise ApiError(400, "This sign-in link is invalid or has expired. Please start again from the app.")
+        response = back_to_app(stale["redirect"], error="Sign-in took too long or was interrupted. Please try again.")
+    else:
+        response = _finish_callback(state, state["redirect"])
+    response.delete_cookie(STATE_COOKIE, path=STATE_COOKIE_PATH)
+    return response
+
+
+def _finish_callback(state: dict, app_url: str):
     try:
-        db.session.commit()
-    except IntegrityError as exc:  # lost a race with another sign-up for the same email
+        if not _same_browser(state):
+            raise SignInFailed("Sign-in was started in a different browser or has expired. Please try again.")
+        error = request.args.get("error")
+        if error:
+            raise SignInFailed(
+                "Google sign-in was cancelled" if error == "access_denied" else "Google sign-in failed. Please try again."
+            )
+        code = request.args.get("code")
+        if not code:
+            raise SignInFailed("Google sign-in failed. Please try again.")
+        if not google_api.is_configured():
+            raise SignInFailed("Google sign-in is not configured on the server")
+
+        try:
+            tokens = google_api.exchange_code(code)
+            claims = google_api.verify_id_token(tokens["id_token"])
+        except google_api.GoogleError as exc:
+            current_app.logger.warning("Google sign-in failed: %s", exc)
+            raise SignInFailed("Could not complete Google sign-in. Please try again.")
+
+        user = _user_for_google_account(claims, state["role"])
+        _store_calendar_access(user, tokens)
+        try:
+            db.session.commit()
+        except IntegrityError:  # lost a race with a parallel first sign-in for the same account
+            db.session.rollback()
+            raise SignInFailed("Something went wrong signing you in. Please try again.")
+    except SignInFailed as exc:
         db.session.rollback()
-        if isinstance(exc.orig, pg_errors.UniqueViolation):
-            raise ApiError(409, "An account with this email already exists")
-        raise
-    return {"token": create_token(user), "user": user.to_dict()}, 201
+        return back_to_app(app_url, error=str(exc))
+
+    return back_to_app(app_url, ticket=create_sign_in_ticket(user))
 
 
-@bp.post("/login")
-def login():
-    data = json_body()
-    email, password = data.get("email"), data.get("password")
-    if not isinstance(email, str) or not email.strip() or not isinstance(password, str) or not password:
-        raise ApiError(400, "Email and password are required")
-    user = db.session.execute(select(User).where(User.email == email.strip().lower())).scalar_one_or_none()
-    if user is None or not check_password_hash(user.password_hash, password):
-        raise ApiError(401, "Invalid email or password")
+@bp.post("/google/exchange")
+def google_exchange():
+    user_id = read_sign_in_ticket(json_body().get("ticket"))
+    user = db.session.get(User, user_id) if user_id is not None else None
+    if user is None:
+        raise ApiError(401, "This sign-in has expired. Please sign in with Google again.")
     return {"token": create_token(user), "user": user.to_dict()}
+
+
+# ---------- profile ----------
 
 
 @bp.get("/me")
@@ -179,6 +288,11 @@ def update_me():
             user.degree = degree_field(data)
         if "year" in data:
             user.study_year = year_field(data)
+    elif user.counselor_profile is None:
+        # First time: the whole Counselor profile is required.
+        fields = parse_counselor_fields(data)
+        user.institution = fields.pop("institution")
+        user.counselor_profile = CounselorProfile(**fields)
     else:
         profile = user.counselor_profile
         current = {key: getattr(profile, key) for key in PROFILE_FIELDS}

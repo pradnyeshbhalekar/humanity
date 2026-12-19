@@ -43,7 +43,7 @@ export default function StudentProfile() {
   return (
     <Screen>
       <TopBar backTo="/student" />
-      <Title sub={user?.email}>Profile</Title>
+      <Title sub={`Signed in with Google as ${user?.email ?? ''}`}>Profile</Title>
       {saved ? <Notice>Saved.</Notice> : null}
       <ErrorText message={error} />
       <Field label="Full name" value={name} onChangeText={setName} />

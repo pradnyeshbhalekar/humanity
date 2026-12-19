@@ -1,18 +1,27 @@
+import type { Href } from 'expo-router';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 
-import { api, setAuthToken, setUnauthorizedHandler, type RegisterInput, type User } from './api';
+import { api, setAuthToken, setUnauthorizedHandler, type Role, type User } from './api';
 import type { Answers } from './bhs';
 import { storage } from './storage';
 
 const TOKEN_KEY = 'humanity.token';
 // Answers from an assessment taken before logging in. Saved to the account right after login.
 const PENDING_KEY = 'humanity.pendingAnswers';
+// Web only: where to go after Google sends the browser back to /auth.
+const NEXT_KEY = 'humanity.authNext';
 
 type AuthState = {
   user: User | null;
   ready: boolean;
-  login: (email: string, password: string) => Promise<User>;
-  register: (input: RegisterInput) => Promise<User>;
+  /** Sign in or sign up with Google. On web the page navigates away (resolves to null); on phones it
+   *  resolves to the signed-in user, or null if they closed the browser. */
+  signInWithGoogle: (role: Role, next?: string) => Promise<User | null>;
+  /** Finish sign-in with the ticket from the redirect URL (the /auth route on web). */
+  finishSignIn: (ticket: string) => Promise<User>;
   logout: () => Promise<void>;
   setUser: (user: User) => void;
 };
@@ -34,6 +43,29 @@ async function flushPendingAnswers(user: User) {
     // Non-fatal: the student can retake the assessment.
   }
 }
+
+/** Reads `ticket` / `error` from the fragment the API appends to the redirect URL. */
+export function parseAuthRedirect(url: string): { ticket?: string; error?: string } {
+  const hash = url.split('#')[1] ?? '';
+  const params = new URLSearchParams(hash);
+  return { ticket: params.get('ticket') ?? undefined, error: params.get('error') ?? undefined };
+}
+
+/** Where Google sign-in returns to: this app's /auth route. */
+function authRedirectUrl() {
+  if (Platform.OS === 'web') return `${window.location.origin}/auth`;
+  // positivecampus://auth in a build, exp://<host>/--/auth in Expo Go.
+  return Linking.createURL('auth');
+}
+
+export async function consumeAuthNext() {
+  const next = await storage.get(NEXT_KEY);
+  if (next) await storage.remove(NEXT_KEY);
+  return next ?? undefined;
+}
+
+// The same ticket can reach us twice on Android (auth session result and deep link): sign in once.
+const inFlight = new Map<string, Promise<User>>();
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -71,22 +103,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return user;
   }, []);
 
+  const finishSignIn = useCallback(
+    (ticket: string) => {
+      let pending = inFlight.get(ticket);
+      if (!pending) {
+        pending = api.exchangeTicket(ticket).then((res) => start(res.token, res.user));
+        inFlight.set(ticket, pending);
+        pending.catch(() => inFlight.delete(ticket));
+      }
+      return pending;
+    },
+    [start],
+  );
+
+  const signInWithGoogle = useCallback(
+    async (role: Role, next?: string) => {
+      const url = api.googleStartUrl(role, authRedirectUrl());
+      if (Platform.OS === 'web') {
+        if (next) await storage.set(NEXT_KEY, next);
+        else await storage.remove(NEXT_KEY);
+        window.location.assign(url);
+        return null;
+      }
+      const result = await WebBrowser.openAuthSessionAsync(url, authRedirectUrl());
+      if (result.type !== 'success') return null;
+      const { ticket, error } = parseAuthRedirect(result.url);
+      if (error) throw new Error(error);
+      if (!ticket) throw new Error('Google sign-in did not finish. Please try again.');
+      return finishSignIn(ticket);
+    },
+    [finishSignIn],
+  );
+
   const value = useMemo<AuthState>(
-    () => ({
-      user,
-      ready,
-      login: async (email, password) => {
-        const res = await api.login(email, password);
-        return start(res.token, res.user);
-      },
-      register: async (input) => {
-        const res = await api.register(input);
-        return start(res.token, res.user);
-      },
-      logout: clear,
-      setUser,
-    }),
-    [user, ready, start, clear],
+    () => ({ user, ready, signInWithGoogle, finishSignIn, logout: clear, setUser }),
+    [user, ready, signInWithGoogle, finishSignIn, clear],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -100,5 +151,13 @@ export function useAuth() {
 
 export function homeFor(user: User | null) {
   if (!user) return '/' as const;
+  if (!user.profile_complete) return '/onboarding' as const;
   return user.role === 'counselor' ? ('/counselor' as const) : ('/student' as const);
+}
+
+/** After sign-in: onboarding first if needed (keeping `next`), then the page they were heading to
+ *  if it belongs to their role, else their home. */
+export function destinationAfterSignIn(user: User, next?: string): Href {
+  if (!user.profile_complete) return { pathname: '/onboarding', params: next ? { next } : {} };
+  return (next && next.startsWith(`/${user.role}`) ? next : homeFor(user)) as Href;
 }

@@ -1,11 +1,8 @@
 import click
 from sqlalchemy import select
-from werkzeug.security import generate_password_hash
 
 from .extensions import db
 from .models import CounselorProfile, User
-
-DEMO_PASSWORD = "password123"
 
 DEMO_STUDENTS = [
     {
@@ -127,8 +124,10 @@ DEMO_COUNSELORS = [
 def register_cli(app):
     @app.cli.command("seed")
     def seed():
-        """Create demo students and counselors (skips emails that already exist)."""
-        password_hash = generate_password_hash(DEMO_PASSWORD)
+        """Create demo students and counselors (skips emails that already exist).
+
+        Sign-in is Google only, so nobody can sign in as these users; they fill the counselor
+        directory and give real accounts someone to book."""
         created = skipped = 0
         for spec in DEMO_STUDENTS + DEMO_COUNSELORS:
             spec = dict(spec)
@@ -139,7 +138,6 @@ def register_cli(app):
             profile = spec.pop("profile", None)
             user = User(
                 role="counselor" if profile else "student",
-                password_hash=password_hash,
                 counselor_profile=CounselorProfile(**profile) if profile else None,
                 **spec,
             )
@@ -147,4 +145,4 @@ def register_cli(app):
             click.echo(f"create  {spec['email']} ({user.role})")
             created += 1
         db.session.commit()
-        click.echo(f"Done: {created} created, {skipped} skipped. Password for all demo users: {DEMO_PASSWORD}")
+        click.echo(f"Done: {created} created, {skipped} skipped. Demo users cannot sign in (Google sign-in only).")

@@ -1,17 +1,64 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/text';
 import { call, HelplineList } from '@/components/helpline-list';
 import { SeverityScale } from '@/components/severity-scale';
-import { Button, Screen, Section, Small, TopBar } from '@/components/ui';
-import { useAuth } from '@/lib/auth';
-import { scoreToInfo } from '@/lib/bhs';
+import { Button, Loading, Screen, Section, Small, TopBar } from '@/components/ui';
+import { api } from '@/lib/api';
+import { loadPendingAnswers, useAuth } from '@/lib/auth';
+import { scoreBhs, scoreToInfo } from '@/lib/bhs';
+import { recallResult } from '@/lib/last-result';
+
+/** The score to show, from a source the URL can't change: the check-in just taken (in memory), else
+ *  a student's latest result from the server, else a visitor's answers saved on this device. With
+ *  none of those (e.g. someone opened /result directly), they're sent to take the check-in. */
+function useTrustedScore(): number | null {
+  const { user } = useAuth();
+  const remembered = recallResult(user?.id ?? null);
+  const [fetched, setFetched] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (remembered !== null) return;
+    let cancelled = false;
+    (async () => {
+      let score: number | null = null;
+      try {
+        if (user?.role === 'student') {
+          score = (await api.myAssessments()).assessments[0]?.score ?? null; // newest first
+        } else if (!user) {
+          const answers = await loadPendingAnswers();
+          score = answers ? scoreBhs(answers).score : null;
+        }
+      } catch {
+        score = null;
+      }
+      if (cancelled) return;
+      if (score === null) router.replace('/assessment');
+      else setFetched(score);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [remembered, user]);
+
+  return remembered ?? fetched;
+}
 
 export default function Result() {
-  const { score: raw } = useLocalSearchParams<{ score?: string }>();
   const { user } = useAuth();
-  const score = Math.min(20, Math.max(0, Number(raw) || 0));
+  const score = useTrustedScore();
+
+  if (score === null) {
+    return (
+      <Screen>
+        <TopBar back={false} />
+        <Loading />
+      </Screen>
+    );
+  }
+
   const info = scoreToInfo(score);
   const severe = info.severity === 'severe';
 

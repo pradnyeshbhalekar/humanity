@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { Platform } from 'react-native';
 
 import { api, setAuthToken, setUnauthorizedHandler, type Role, type User } from './api';
-import type { Answers } from './bhs';
+import { BHS_QUESTIONS, type Answers } from './bhs';
 import { storage } from './storage';
 
 const TOKEN_KEY = 'humanity.token';
@@ -30,6 +30,22 @@ const AuthContext = createContext<AuthState | null>(null);
 
 export async function savePendingAnswers(answers: Answers) {
   await storage.set(PENDING_KEY, JSON.stringify(answers));
+}
+
+/** A visitor's saved answers (a check-in taken before signing in), if there are valid ones. */
+export async function loadPendingAnswers(): Promise<Answers | null> {
+  const raw = await storage.get(PENDING_KEY);
+  if (!raw) return null;
+  try {
+    const answers: unknown = JSON.parse(raw);
+    const valid =
+      Array.isArray(answers) &&
+      answers.length === BHS_QUESTIONS.length &&
+      answers.every((a) => typeof a === 'boolean');
+    return valid ? answers : null;
+  } catch {
+    return null;
+  }
 }
 
 async function flushPendingAnswers(user: User) {

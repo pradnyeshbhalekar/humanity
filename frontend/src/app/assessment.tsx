@@ -6,6 +6,7 @@ import { Text } from '@/components/text';
 import { Button, ErrorText, Notice, Screen, Small, TopBar } from '@/components/ui';
 import { api } from '@/lib/api';
 import { savePendingAnswers, useAuth } from '@/lib/auth';
+import { rememberResult } from '@/lib/last-result';
 import { BHS_INSTRUCTIONS, BHS_QUESTIONS, scoreBhs } from '@/lib/bhs';
 
 const TOTAL = BHS_QUESTIONS.length;
@@ -42,7 +43,8 @@ export default function AssessmentScreen() {
         score = scoreBhs(final).score;
         if (!user) await savePendingAnswers(final);
       }
-      router.replace({ pathname: '/result', params: { score: String(score) } });
+      rememberResult(score, user?.id ?? null);
+      router.replace('/result');
     } catch (e) {
       setError((e as Error).message);
       setSubmitting(false);

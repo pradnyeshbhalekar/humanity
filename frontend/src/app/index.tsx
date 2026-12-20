@@ -30,9 +30,7 @@ export default function Landing() {
           How do you feel about the future?
         </Text>
         <Text className="mt-4 font-brand text-lg leading-7 text-sage-800">
-          A short, private check-in based on the Beck Hopelessness Scale. 20 true-or-false statements,
-          about three minutes. If you need it, we’ll help you talk to a counselor on your campus or
-          near you.
+          A private, 3-minute check-in. We’ll connect you with a counselor if you need one.
         </Text>
       </View>
 

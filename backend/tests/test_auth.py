@@ -21,7 +21,7 @@ from tests.conftest import (
 )
 
 USER_KEYS = [
-    "id", "role", "name", "email", "phone", "institution", "degree", "year", "created_at",
+    "id", "role", "name", "email", "avatar_url", "phone", "institution", "degree", "year", "created_at",
     "profile_complete", "calendar_connected", "counselor",
 ]
 COUNSELOR_KEYS = [
@@ -215,6 +215,21 @@ def test_first_sign_in_creates_a_student(client, google):
     assert stored_user(client, user["id"])["google_sub"] == "google-sub-1"
 
     assert client.get("/api/auth/me", headers=auth(token)).get_json() == {"user": user}
+
+
+def test_sign_in_keeps_the_google_photo_up_to_date(client, google):
+    google.claims["picture"] = "https://lh3.googleusercontent.com/a/photo-1=s96-c"
+    _, user = sign_in(client)
+    assert user["avatar_url"] == "https://lh3.googleusercontent.com/a/photo-1=s96-c"
+
+    google.claims["picture"] = "https://lh3.googleusercontent.com/a/photo-2=s96-c"
+    _, user = sign_in(client)
+    assert user["avatar_url"] == "https://lh3.googleusercontent.com/a/photo-2=s96-c"
+
+    for bad in ("http://lh3.googleusercontent.com/a/x", "https://evil.example/a.png", None):
+        google.claims["picture"] = bad
+        _, user = sign_in(client)
+        assert user["avatar_url"] is None
 
 
 def test_first_sign_in_as_counselor_with_calendar(client, google):

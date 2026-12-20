@@ -21,6 +21,7 @@ Change it here first if the contract changes.
   "role": "student",               // "student" | "counselor"
   "name": "Asha Rao",
   "email": "asha@example.com",
+  "avatar_url": "https://lh3.googleusercontent.com/a/...=s96-c",  // Google profile photo, refreshed at each sign-in; null if none
   "phone": "+91 98xxxxxx" ,        // nullable
   "institution": "IIT Bombay",     // student: their college (required). counselor: campus name (campus type only), else null
   "degree": "B.Tech Computer Science",  // student only (required at sign-up), null for counselors

@@ -1,6 +1,6 @@
 import hmac
 import secrets
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from flask import Blueprint, current_app, g, redirect, request
 from sqlalchemy import select
@@ -176,7 +176,22 @@ def _store_calendar_access(user: User, tokens: dict) -> None:
     user.google_refresh_token = encrypted
 
 
+def _google_picture(claims: dict) -> str | None:
+    """The account's profile photo URL, if Google sent a sensible one."""
+    url = str(claims.get("picture") or "")
+    host = urlsplit(url).hostname or ""
+    if url.startswith("https://") and host.endswith(".googleusercontent.com") and len(url) <= 500:
+        return url
+    return None
+
+
 def _user_for_google_account(claims: dict, role: str) -> User:
+    user = _find_or_create_google_user(claims, role)
+    user.avatar_url = _google_picture(claims)
+    return user
+
+
+def _find_or_create_google_user(claims: dict, role: str) -> User:
     if not claims.get("email_verified"):
         raise SignInFailed("Your Google account's email address is not verified")
     sub = str(claims.get("sub") or "")

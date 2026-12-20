@@ -60,6 +60,8 @@ class User(db.Model):
     email: Mapped[str] = mapped_column(String(254), unique=True)  # stored trimmed + lower-cased
     # Google account id (the ID token's `sub`). Set at the first Google sign-in.
     google_sub: Mapped[str | None] = mapped_column(String(255), unique=True)
+    # Google profile photo (the ID token's `picture`), refreshed at every sign-in.
+    avatar_url: Mapped[str | None] = mapped_column(String(500))
     # Counselors only: Google refresh token for Calendar sync, Fernet-encrypted (see crypto.py).
     google_refresh_token: Mapped[str | None] = mapped_column(Text)
     phone: Mapped[str | None] = mapped_column(String(32))
@@ -101,6 +103,7 @@ class User(db.Model):
             "role": self.role,
             "name": self.name,
             "email": self.email,
+            "avatar_url": self.avatar_url,
             "phone": self.phone,
             "institution": self.institution,
             "degree": self.degree,

@@ -139,7 +139,7 @@ function Hero() {
         </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
           <DownloadButton />
-          <TextLink href={site.web.assessment}>Try it on the web</TextLink>
+          <TextLink href={site.web.home}>Try it on the web</TextLink>
         </div>
         <p className="mt-5 text-sm text-sage-700">{apkMeta()}</p>
 

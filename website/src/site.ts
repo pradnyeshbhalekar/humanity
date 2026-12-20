@@ -12,8 +12,8 @@ export const site = {
 
   /** The Android app. `url` can be a file in public/ ("/positive-campus.apk") or a full https:// link. */
   apk: {
-    // Expo's build link, valid until 3 Jan 2027. Replace with a permanent link (see README) before then.
-    url: 'https://expo.dev/artifacts/eas/vfSNHymROWyBM9xbqpkrQxw7O6AUQcmcgayOmj_Pz9U.apk',
+    // Always the APK on the latest GitHub release (see README, "Updating the APK").
+    url: 'https://github.com/pradnyeshbhalekar/humanity/releases/latest/download/positive-campus.apk',
     version: '1.0.0',
     size: '108 MB', // Leave empty to hide it.
     minAndroid: '7.0',

@@ -28,16 +28,19 @@ Everything you'd want to change without touching the layout is in `src/site.ts`:
 
 ## Updating the APK
 
-Build it from `frontend/` with EAS, then put it at `public/positive-campus.apk` and update
-`site.apk` (version, size, date):
+The APK (108 MB) is too big for Vercel's 100 MB upload limit, so it lives on GitHub Releases. The
+download button points at `releases/latest/download/positive-campus.apk`, which always serves the APK
+on the newest release, so a new release updates the site without a redeploy:
 
 ```bash
 cd ../frontend
-npx eas-cli build -p android --profile apk     # prints the .apk link when done
-curl -L -o ../website/public/positive-campus.apk "<that link>"
+npx eas-cli build -p android --profile apk           # prints the .apk link when done
+curl -L -o positive-campus.apk "<that link>"
+gh release create v1.0.1 positive-campus.apk --repo pradnyeshbhalekar/humanity --title "Positive Campus 1.0.1 for Android" --latest
 ```
 
-Vercel's Hobby plan caps a CLI upload at 100 MB in total, so the APK has to stay under that.
+Then update `site.apk` (version, size, date) and deploy. Only native changes need a new APK; screens,
+text and logic ship as over-the-air updates (see the root README).
 
 ## Content
 

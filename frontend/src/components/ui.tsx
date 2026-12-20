@@ -136,9 +136,17 @@ export function Small({ children, className }: { children: React.ReactNode; clas
   return <Text className={cx('text-sm leading-5 text-sage-800', className)}>{children}</Text>;
 }
 
-export function TextLink({ children, onPress }: { children: React.ReactNode; onPress: () => void }) {
+export function TextLink({
+  children,
+  onPress,
+  className,
+}: {
+  children: React.ReactNode;
+  onPress: () => void;
+  className?: string;
+}) {
   return (
-    <Text onPress={onPress} className="text-base text-sage-950 underline">
+    <Text onPress={onPress} className={cx('text-base text-sage-950 underline', className)}>
       {children}
     </Text>
   );
@@ -153,9 +161,19 @@ type ButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   className?: string;
+  /** Font for the label, e.g. 'font-brand-medium'. Replaces the default font-medium. */
+  textClassName?: string;
 };
 
-export function Button({ title, onPress, variant = 'primary', loading, disabled, className }: ButtonProps) {
+export function Button({
+  title,
+  onPress,
+  variant = 'primary',
+  loading,
+  disabled,
+  className,
+  textClassName,
+}: ButtonProps) {
   const off = disabled || loading;
   return (
     <Pressable
@@ -177,7 +195,8 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
       ) : (
         <Text
           className={cx(
-            'text-base font-medium',
+            'text-base',
+            textClassName ?? 'font-medium',
             variant === 'primary' ? 'text-white' : 'text-sage-950',
           )}
         >

@@ -44,14 +44,14 @@ export function GoogleButton({
       disabled={loading}
       accessibilityRole="button"
       accessibilityState={{ busy: !!loading }}
-      className={`h-12 flex-row items-center justify-center rounded-xl border border-sage-400 bg-white px-5 active:bg-sage-50 ${className ?? ''}`}
+      className={`h-14 flex-row items-center justify-center rounded-2xl border border-sage-400 bg-white px-5 active:bg-sage-100 ${className ?? ''}`}
     >
       {loading ? (
         <ActivityIndicator color={INK} />
       ) : (
         <View className="flex-row items-center">
           <GoogleG />
-          <Text className="ml-3 text-base font-medium text-sage-950">{title}</Text>
+          <Text className="ml-3 font-brand-medium text-base text-sage-950">{title}</Text>
         </View>
       )}
     </Pressable>

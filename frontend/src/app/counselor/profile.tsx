@@ -1,6 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
+import { Avatar } from '@/components/avatar';
+import { HelpLinks } from '@/components/help-links';
 import { Text } from '@/components/text';
 import { CalendarStatus } from '@/components/calendar-status';
 import { CounselorCard } from '@/components/counselor-card';
@@ -49,6 +52,9 @@ export default function CounselorProfileScreen() {
   return (
     <Screen>
       <TopBar backTo="/counselor" />
+      <View className="mb-2">
+        <Avatar name={user?.name ?? ''} url={user?.avatar_url} size={72} />
+      </View>
       <Title sub={`Signed in with Google as ${user?.email ?? ''}`}>Your profile</Title>
       <CalendarStatus />
 
@@ -74,7 +80,9 @@ export default function CounselorProfileScreen() {
       <ErrorText message={error} />
       <Button className="mt-2" title="Save profile" loading={busy} onPress={save} />
       <Divider />
+      <HelpLinks />
       <Button
+        className="mt-6"
         variant="secondary"
         title="Log out"
         onPress={async () => {

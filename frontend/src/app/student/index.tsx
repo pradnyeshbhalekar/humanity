@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Avatar } from '@/components/avatar';
 import { Text } from '@/components/text';
 import { AppointmentCard } from '@/components/appointment-card';
 import { SeverityScale } from '@/components/severity-scale';
@@ -25,7 +26,20 @@ export default function StudentHome() {
 
   return (
     <Screen>
-      <TopBar back={false} right={<TextLink onPress={() => router.push('/student/profile')}>Profile</TextLink>} />
+      <TopBar
+        back={false}
+        right={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Profile"
+              hitSlop={8}
+              onPress={() => router.push('/student/profile')}
+              className="active:opacity-70"
+            >
+              <Avatar name={user?.name ?? ''} url={user?.avatar_url} size={36} />
+            </Pressable>
+        }
+      />
       <Text className="mb-8 text-2xl font-brand-semibold tracking-tight text-sage-950">
         Hi, {firstName(user?.name)}
       </Text>

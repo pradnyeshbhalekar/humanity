@@ -1,6 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
+import { Avatar } from '@/components/avatar';
+import { HelpLinks } from '@/components/help-links';
 import { Button, Divider, ErrorText, Field, Notice, Screen, Title, TopBar } from '@/components/ui';
 import { YearPicker } from '@/components/year-picker';
 import { api } from '@/lib/api';
@@ -43,6 +46,9 @@ export default function StudentProfile() {
   return (
     <Screen>
       <TopBar backTo="/student" />
+      <View className="mb-2">
+        <Avatar name={user?.name ?? ''} url={user?.avatar_url} size={72} />
+      </View>
       <Title sub={`Signed in with Google as ${user?.email ?? ''}`}>Profile</Title>
       {saved ? <Notice>Saved.</Notice> : null}
       <ErrorText message={error} />
@@ -58,7 +64,9 @@ export default function StudentProfile() {
       <YearPicker value={year} onChange={setYear} />
       <Button className="mt-2" title="Save" loading={busy} onPress={save} />
       <Divider />
+      <HelpLinks />
       <Button
+        className="mt-6"
         variant="secondary"
         title="Log out"
         onPress={async () => {

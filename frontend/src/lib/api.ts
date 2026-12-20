@@ -32,6 +32,8 @@ export type User = {
   role: Role;
   name: string;
   email: string;
+  // Google profile photo, refreshed at each sign-in. Missing from older API versions.
+  avatar_url?: string | null;
   phone: string | null;
   institution: string | null;
   degree: string | null; // students only

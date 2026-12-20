@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
 
+import { Text } from '@/components/text';
 import { CalendarStatus } from '@/components/calendar-status';
 import { CounselorCard } from '@/components/counselor-card';
 import {
@@ -67,7 +67,7 @@ export default function CounselorProfileScreen() {
         hint="Not shown on your public profile."
       />
       <Divider />
-      <Text className="mb-4 text-base font-semibold text-sage-950">Your practice</Text>
+      <Text className="mb-4 text-base font-brand-semibold text-sage-950">Your practice</Text>
       <CounselorForm value={form} onChange={setForm} />
 
       {saved ? <Notice>Saved. Students now see your updated profile.</Notice> : null}

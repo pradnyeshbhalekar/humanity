@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '@/components/text';
 import { AppointmentCard } from '@/components/appointment-card';
 import { Empty, ErrorText, Loading, Screen, Segmented, TextLink, TopBar } from '@/components/ui';
 import { api, type Appointment } from '@/lib/api';
@@ -43,7 +44,7 @@ export default function CounselorHome() {
   return (
     <Screen>
       <TopBar back={false} right={<TextLink onPress={() => router.push('/counselor/profile')}>Profile</TextLink>} />
-      <Text className="text-2xl font-semibold tracking-tight text-sage-950">
+      <Text className="text-2xl font-brand-semibold tracking-tight text-sage-950">
         Hi, {firstName(user?.name)}
       </Text>
       <Text className="mb-6 mt-1 text-base text-sage-800">

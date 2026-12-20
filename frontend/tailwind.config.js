@@ -6,6 +6,14 @@ module.exports = {
   darkMode: 'class',
   theme: {
     extend: {
+      // DM Sans, the logo's font (loaded in src/app/_layout.tsx). One family per weight, because Android
+      // can't pick weights of a custom font: use these instead of font-medium / font-bold.
+      fontFamily: {
+        brand: ['DMSans_400Regular'],
+        'brand-medium': ['DMSans_500Medium'],
+        'brand-semibold': ['DMSans_600SemiBold'],
+        'brand-bold': ['DMSans_700Bold'],
+      },
       colors: {
         // Brand: "Sage Hint" #BFCFBB (= sage / sage-300). The rest of the scale is derived from it.
         sage: {

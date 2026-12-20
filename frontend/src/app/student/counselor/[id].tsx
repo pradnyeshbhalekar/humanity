@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
+import { Text } from '@/components/text';
+import { BookingCalendar } from '@/components/booking-calendar';
 import { modesLabel } from '@/components/counselor-card';
 import {
   Badge,
   Button,
-  Chip,
   ErrorText,
   Field,
   Loading,
@@ -47,6 +48,7 @@ export default function CounselorProfile() {
     counselor && !counselor.offers_online ? 'offline' : counselor && !counselor.offers_offline ? 'online' : preferredMode;
 
   const pickDate = (iso: string) => {
+    if (iso === date) return;
     setDate(iso);
     setTime(null);
   };
@@ -110,7 +112,7 @@ export default function CounselorProfile() {
             <Button
               title={
                 time
-                  ? `Request ${selectedDate?.label} · ${formatTime(time)}`
+                  ? `Request ${selectedDate?.weekday} ${selectedDate?.day} · ${formatTime(time)}`
                   : 'Pick a time to request a session'
               }
               disabled={!time}
@@ -123,7 +125,7 @@ export default function CounselorProfile() {
     >
       <TopBar backTo="/student/counselors" />
 
-      <Text className="text-3xl font-semibold tracking-tight text-sage-950">{counselor.name}</Text>
+      <Text className="text-3xl font-brand-semibold tracking-tight text-sage-950">{counselor.name}</Text>
       <Text className="mt-1 text-base text-sage-800">
         {counselor.type === 'campus' ? `Campus counselor · ${counselor.institution}` : 'Independent counselor'}
       </Text>
@@ -178,33 +180,16 @@ export default function CounselorProfile() {
             </Section>
           ) : null}
 
-          <Section title="Day">
-            <View className="flex-row flex-wrap">
-              {DATES.map((d) => (
-                <Chip
-                  key={d.iso}
-                  label={d.label}
-                  sub={d.day}
-                  selected={d.iso === date}
-                  onPress={() => pickDate(d.iso)}
-                />
-              ))}
-            </View>
-          </Section>
-
-          <Section title="Time (IST)">
-            <View className="flex-row flex-wrap">
-              {SLOTS.map((slot) => (
-                <Chip
-                  key={slot}
-                  label={formatTime(slot)}
-                  selected={slot === time}
-                  disabled={slotTaken(slot)}
-                  onPress={() => setTime(slot)}
-                />
-              ))}
-            </View>
-            <Small className="mt-1">Crossed-out times are taken or already past.</Small>
+          <Section title="Pick a time">
+            <BookingCalendar
+              dates={DATES}
+              date={date}
+              onDateChange={pickDate}
+              slots={SLOTS}
+              time={time}
+              onTimeChange={setTime}
+              isTaken={slotTaken}
+            />
           </Section>
 
           <Field

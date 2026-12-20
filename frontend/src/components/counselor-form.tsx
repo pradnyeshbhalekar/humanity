@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '@/components/text';
 import type { Counselor, CounselorType } from '@/lib/api';
 
 import { Field, Segmented, Toggle } from './ui';
@@ -84,7 +85,7 @@ export function CounselorForm({
 
   return (
     <View>
-      <Text className="mb-1.5 text-sm font-medium text-sage-950">Where do you practise?</Text>
+      <Text className="mb-1.5 text-sm font-brand-medium text-sage-950">Where do you practise?</Text>
       <View className="mb-4">
         <Segmented
           value={value.type}
@@ -144,7 +145,7 @@ export function CounselorForm({
         />
       </View>
 
-      <Text className="mb-1.5 text-sm font-medium text-sage-950">Sessions you offer</Text>
+      <Text className="mb-1.5 text-sm font-brand-medium text-sage-950">Sessions you offer</Text>
       <Toggle
         label="Online"
         description="Video or phone call"

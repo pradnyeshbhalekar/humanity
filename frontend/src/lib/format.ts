@@ -27,6 +27,22 @@ export function formatTime(hhmm: string) {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${suffix}`;
 }
 
+// The parts of a date a calendar cell shows, in IST: "Tue", "22", "Dec", "December", "2026".
+export function dateParts(date: Date | string) {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    d.toLocaleDateString('en-IN', { timeZone: IST, ...options });
+  return {
+    weekday: part({ weekday: 'short' }),
+    day: part({ day: 'numeric' }),
+    month: part({ month: 'short' }),
+    monthLong: part({ month: 'long' }),
+    year: part({ year: 'numeric' }),
+  };
+}
+
+export type UpcomingDate = ReturnType<typeof upcomingDates>[number];
+
 // Today's date in IST as YYYY-MM-DD, plus the next `count - 1` days.
 export function upcomingDates(count: number) {
   const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: IST }); // en-CA → YYYY-MM-DD
@@ -34,10 +50,23 @@ export function upcomingDates(count: number) {
   return Array.from({ length: count }, (_, i) => {
     const d = new Date(start.getTime() + i * 86_400_000);
     const iso = fmt.format(d);
-    const label = d.toLocaleDateString('en-IN', { timeZone: IST, weekday: 'short' });
-    const day = d.toLocaleDateString('en-IN', { timeZone: IST, day: 'numeric', month: 'short' });
-    return { iso, label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : label, day };
+    const { day: dayOfMonth, ...parts } = dateParts(d);
+    return {
+      iso,
+      label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : parts.weekday,
+      day: `${dayOfMonth} ${parts.month}`, // "22 Dec"
+      dayOfMonth, // "22"
+      ...parts,
+    };
   });
+}
+
+// "Morning" / "Afternoon" groups for the time slots below.
+export function slotPeriods(slots: string[]) {
+  return [
+    { title: 'Morning', slots: slots.filter((s) => s < '12:00') },
+    { title: 'Afternoon', slots: slots.filter((s) => s >= '12:00') },
+  ].filter((p) => p.slots.length);
 }
 
 // Current IST time as HH:MM.

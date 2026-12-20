@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '@/components/text';
 import { SEVERITIES } from '@/lib/bhs';
 
 // Four-band scale with the student's band filled in. Monochrome on purpose.
@@ -14,7 +15,7 @@ export function SeverityScale({ severity }: { severity: string }) {
             <Text
               className={
                 active
-                  ? 'mt-2 text-xs font-semibold text-sage-950'
+                  ? 'mt-2 text-xs font-brand-semibold text-sage-950'
                   : 'mt-2 text-xs text-sage-800'
               }
             >

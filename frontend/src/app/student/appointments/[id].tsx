@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
+import { Text } from '@/components/text';
 import { Badge, Button, ErrorText, Loading, Notice, Row, Screen, Section, Small, TopBar } from '@/components/ui';
 import { api } from '@/lib/api';
 import { formatDate, formatTime, STATUS_LABEL } from '@/lib/format';
@@ -43,8 +44,8 @@ export default function StudentAppointment() {
         <>
           {booked && a.status === 'pending' ? <Notice>Request sent to {a.counselor.name}.</Notice> : null}
 
-          <Text className="text-xs font-medium uppercase tracking-widest text-sage-800">Session with</Text>
-          <Text className="mt-2 text-3xl font-semibold tracking-tight text-sage-950">{a.counselor.name}</Text>
+          <Text className="text-xs font-brand-medium uppercase tracking-widest text-sage-800">Session with</Text>
+          <Text className="mt-2 text-3xl font-brand-semibold tracking-tight text-sage-950">{a.counselor.name}</Text>
           <Text className="mt-1 text-base text-sage-800">
             {formatDate(a.scheduled_at)} · {formatTime(a.time)} IST
           </Text>

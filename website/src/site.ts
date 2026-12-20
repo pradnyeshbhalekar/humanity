@@ -32,7 +32,7 @@ export const site = {
   appStore: '',
 
   /** Optional contact and social links for the footer. Empty links are hidden. */
-  contactEmail: '',
+  contactEmail: 'pradnyeshbh@gmail.com',
   instagram: '',
   linkedin: '',
 }

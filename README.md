@@ -72,7 +72,7 @@ Host it anywhere static and rewrite every path to `index.html` so links like `/a
 |---|---|
 | API | Render: https://humanity-backend-1djs.onrender.com |
 | App (web build) | Vercel project `positive-campus-app`: https://positive-campus-app.vercel.app |
-| Website | Vercel project `positive-campus`: https://positive-campus-theta.vercel.app |
+| Website | Vercel project `positive-campus`: https://positivecampus.vercel.app (also positive-campus-theta.vercel.app) |
 | Android app | EAS project `@pradnyeshhh/positive-campus`, APK served from the website |
 
 Both Vercel projects deploy from their folder with `npx vercel deploy --prod`. `frontend/vercel.json`

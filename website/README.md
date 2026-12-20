@@ -4,7 +4,7 @@ The public site for Positive Campus: a home page that offers the Android APK and
 explains the check-in, privacy, the counselor side and the helplines. Vite + React + Tailwind CSS 4,
 with DM Sans self-hosted through Fontsource (no requests to Google Fonts).
 
-Live: https://positive-campus-theta.vercel.app
+Live: https://positivecampus.vercel.app
 
 ```bash
 npm install

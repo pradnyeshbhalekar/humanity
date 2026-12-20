@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '@/components/text';
 import type { Appointment } from '@/lib/api';
 import { dateParts, formatTime, STATUS_LABEL } from '@/lib/format';
 

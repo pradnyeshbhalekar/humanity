@@ -1,6 +1,7 @@
 import { Redirect, router } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '@/components/text';
 import { Logo } from '@/components/logo';
 import { Button, Screen, TextLink, TopBar } from '@/components/ui';
 import { homeFor, useAuth } from '@/lib/auth';

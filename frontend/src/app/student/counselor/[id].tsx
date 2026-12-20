@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
+import { Text } from '@/components/text';
 import { BookingCalendar } from '@/components/booking-calendar';
 import { modesLabel } from '@/components/counselor-card';
 import {
@@ -124,7 +125,7 @@ export default function CounselorProfile() {
     >
       <TopBar backTo="/student/counselors" />
 
-      <Text className="text-3xl font-semibold tracking-tight text-sage-950">{counselor.name}</Text>
+      <Text className="text-3xl font-brand-semibold tracking-tight text-sage-950">{counselor.name}</Text>
       <Text className="mt-1 text-base text-sage-800">
         {counselor.type === 'campus' ? `Campus counselor · ${counselor.institution}` : 'Independent counselor'}
       </Text>

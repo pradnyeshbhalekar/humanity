@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
+import { Text } from '@/components/text';
 import { SeverityScale } from '@/components/severity-scale';
 import {
   Badge,
@@ -54,10 +55,10 @@ export default function CounselorAppointment() {
     <Screen>
       <TopBar backTo="/counselor" />
 
-      <Text className="text-xs font-medium uppercase tracking-widest text-sage-800">
+      <Text className="text-xs font-brand-medium uppercase tracking-widest text-sage-800">
         {a.status === 'pending' ? 'Session request' : 'Session'}
       </Text>
-      <Text className="mt-2 text-3xl font-semibold tracking-tight text-sage-950">{s.name}</Text>
+      <Text className="mt-2 text-3xl font-brand-semibold tracking-tight text-sage-950">{s.name}</Text>
       <Text className="mt-1 text-base text-sage-800">
         {formatDate(a.scheduled_at)} · {formatTime(a.time)} IST
       </Text>
@@ -82,7 +83,7 @@ export default function CounselorAppointment() {
         <Section title="Check-in result">
           <Card>
             <View className="flex-row items-end justify-between">
-              <Text className="text-2xl font-semibold text-sage-950">{a.assessment.label}</Text>
+              <Text className="text-2xl font-brand-semibold text-sage-950">{a.assessment.label}</Text>
               <Text className="text-base text-sage-800">{a.assessment.score} / 20</Text>
             </View>
             <Small className="mt-0.5">Taken {formatDate(a.assessment.created_at)}</Small>
@@ -90,7 +91,7 @@ export default function CounselorAppointment() {
               <SeverityScale severity={a.assessment.severity} />
             </View>
             {a.assessment.severity === 'severe' ? (
-              <Text className="mt-4 text-sm font-medium leading-5 text-sage-950">
+              <Text className="mt-4 text-sm font-brand-medium leading-5 text-sage-950">
                 Severe: this student needs support as soon as possible.
               </Text>
             ) : (
@@ -112,12 +113,12 @@ export default function CounselorAppointment() {
                       <Text className="w-6 text-xs text-sage-800">{i + 1}</Text>
                       <Text
                         className={
-                          scored ? 'flex-1 text-sm font-medium text-sage-950' : 'flex-1 text-sm text-sage-800'
+                          scored ? 'flex-1 text-sm font-brand-medium text-sage-950' : 'flex-1 text-sm text-sage-800'
                         }
                       >
                         {BHS_QUESTIONS[i]}
                       </Text>
-                      <Text className={scored ? 'ml-3 text-sm font-semibold text-sage-950' : 'ml-3 text-sm text-sage-700'}>
+                      <Text className={scored ? 'ml-3 text-sm font-brand-semibold text-sage-950' : 'ml-3 text-sm text-sage-700'}>
                         {answer ? 'True' : 'False'}
                       </Text>
                     </View>

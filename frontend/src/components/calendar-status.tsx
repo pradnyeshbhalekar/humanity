@@ -1,8 +1,9 @@
 import { usePathname } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
+import { Text } from '@/components/text';
 import { useAuth } from '@/lib/auth';
 import { INK } from '@/lib/theme';
 

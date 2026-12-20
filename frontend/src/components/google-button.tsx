@@ -1,6 +1,7 @@
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { Text } from '@/components/text';
 import { INK } from '@/lib/theme';
 
 // Google's "G" mark, in Google's colours, as their sign-in branding guidelines require.

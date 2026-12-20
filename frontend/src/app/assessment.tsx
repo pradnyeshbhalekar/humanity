@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text } from '@/components/text';
 import { Button, ErrorText, Notice, Screen, Small, TopBar } from '@/components/ui';
 import { api } from '@/lib/api';
 import { savePendingAnswers, useAuth } from '@/lib/auth';
@@ -52,10 +53,10 @@ export default function AssessmentScreen() {
     return (
       <Screen>
         <TopBar backTo="/" />
-        <Text className="text-xs font-medium uppercase tracking-widest text-sage-800">
+        <Text className="text-xs font-brand-medium uppercase tracking-widest text-sage-800">
           Beck Hopelessness Scale
         </Text>
-        <Text className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-sage-950">
+        <Text className="mt-3 text-3xl font-brand-semibold leading-tight tracking-tight text-sage-950">
           A short check-in about how you see the future
         </Text>
         <Text className="mt-4 text-base leading-6 text-sage-800">{BHS_INSTRUCTIONS}</Text>
@@ -116,7 +117,7 @@ export default function AssessmentScreen() {
         <View className="h-1 bg-sage-900" style={{ width: `${((index + 1) / TOTAL) * 100}%` }} />
       </View>
 
-      <Text className="mt-10 min-h-[120px] text-2xl font-medium leading-9 tracking-tight text-sage-950">
+      <Text className="mt-10 min-h-[120px] text-2xl font-brand-medium leading-9 tracking-tight text-sage-950">
         {BHS_QUESTIONS[index]}
       </Text>
 
@@ -145,7 +146,7 @@ export default function AssessmentScreen() {
                     : 'mr-3 h-4 w-4 rounded-full border border-sage-600'
                 }
               />
-              <Text className={selected ? 'text-base font-medium text-white' : 'text-base text-sage-950'}>
+              <Text className={selected ? 'text-base font-brand-medium text-white' : 'text-base text-sage-950'}>
                 {o.label}
               </Text>
             </Pressable>

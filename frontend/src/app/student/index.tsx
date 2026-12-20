@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '@/components/text';
 import { AppointmentCard } from '@/components/appointment-card';
 import { SeverityScale } from '@/components/severity-scale';
 import { Button, Card, Empty, ErrorText, Loading, Screen, Section, TextLink, TopBar } from '@/components/ui';
@@ -25,7 +26,7 @@ export default function StudentHome() {
   return (
     <Screen>
       <TopBar back={false} right={<TextLink onPress={() => router.push('/student/profile')}>Profile</TextLink>} />
-      <Text className="mb-8 text-2xl font-semibold tracking-tight text-sage-950">
+      <Text className="mb-8 text-2xl font-brand-semibold tracking-tight text-sage-950">
         Hi, {firstName(user?.name)}
       </Text>
 
@@ -39,7 +40,7 @@ export default function StudentHome() {
               <Card>
                 <View className="flex-row items-end justify-between">
                   <View>
-                    <Text className="text-2xl font-semibold text-sage-950">{latest.label}</Text>
+                    <Text className="text-2xl font-brand-semibold text-sage-950">{latest.label}</Text>
                     <Text className="mt-0.5 text-sm text-sage-800">
                       Score {latest.score}/20 · {formatDate(latest.created_at)}
                     </Text>
@@ -63,7 +64,7 @@ export default function StudentHome() {
               </Card>
             ) : (
               <Card>
-                <Text className="text-base font-semibold text-sage-950">Start with a short check-in</Text>
+                <Text className="text-base font-brand-semibold text-sage-950">Start with a short check-in</Text>
                 <Text className="mt-1 text-sm leading-5 text-sage-800">
                   20 true-or-false statements about how you’ve felt this past week.
                 </Text>

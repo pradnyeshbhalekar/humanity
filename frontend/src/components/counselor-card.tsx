@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '@/components/text';
 import type { Counselor } from '@/lib/api';
 
 import { Badge, Card } from './ui';
@@ -14,7 +15,7 @@ export function CounselorCard({ counselor, onPress }: { counselor: Counselor; on
     <Card onPress={onPress}>
       <View className="flex-row items-start justify-between">
         <View className="flex-1 pr-3">
-          <Text className="text-base font-semibold text-sage-950">{counselor.name}</Text>
+          <Text className="text-base font-brand-semibold text-sage-950">{counselor.name}</Text>
           <Text className="mt-0.5 text-sm text-sage-800">
             {counselor.type === 'campus' ? counselor.institution : 'Independent'} · {counselor.city}
           </Text>

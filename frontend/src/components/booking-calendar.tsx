@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { Text } from '@/components/text';
 import { formatTime, slotPeriods, type UpcomingDate } from '@/lib/format';
 import { INK } from '@/lib/theme';
 

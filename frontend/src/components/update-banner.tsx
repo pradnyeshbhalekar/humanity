@@ -1,7 +1,9 @@
 import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
-import { AppState, Platform, Pressable, Text, View } from 'react-native';
+import { AppState, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Text } from '@/components/text';
 
 // Over-the-air updates (EAS Update, see README). The app checks on launch (expo-updates' default) and
 // again whenever it returns to the foreground, downloads in the background, then offers a restart.

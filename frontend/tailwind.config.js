@@ -11,6 +11,7 @@ module.exports = {
       fontFamily: {
         brand: ['DMSans_400Regular'],
         'brand-medium': ['DMSans_500Medium'],
+        'brand-semibold': ['DMSans_600SemiBold'],
         'brand-bold': ['DMSans_700Bold'],
       },
       colors: {

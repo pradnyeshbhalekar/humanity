@@ -5,13 +5,12 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   View,
   type TextInputProps,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '@/components/text';
 import { Wordmark } from '@/components/logo';
 import { INK, PLACEHOLDER } from '@/lib/theme';
 
@@ -92,7 +91,7 @@ export function TopBar({
 export function Title({ children, sub }: { children: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <View className="mb-6">
-      <Text className="text-2xl font-semibold tracking-tight text-sage-950">{children}</Text>
+      <Text className="text-2xl font-brand-semibold tracking-tight text-sage-950">{children}</Text>
       {sub ? <Text className="mt-2 text-base leading-6 text-sage-800">{sub}</Text> : null}
     </View>
   );
@@ -110,7 +109,7 @@ export function Section({
   return (
     <View className="mb-8">
       <View className="mb-3 flex-row items-center justify-between">
-        <Text className="text-xs font-medium uppercase tracking-widest text-sage-800">{title}</Text>
+        <Text className="text-xs font-brand-medium uppercase tracking-widest text-sage-800">{title}</Text>
         {action}
       </View>
       {children}
@@ -161,7 +160,7 @@ type ButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   className?: string;
-  /** Font for the label, e.g. 'font-brand-medium'. Replaces the default font-medium. */
+  /** Font for the label, e.g. 'font-brand-medium'. Replaces the default font-brand-medium. */
   textClassName?: string;
 };
 
@@ -196,7 +195,7 @@ export function Button({
         <Text
           className={cx(
             'text-base',
-            textClassName ?? 'font-medium',
+            textClassName ?? 'font-brand-medium',
             variant === 'primary' ? 'text-white' : 'text-sage-950',
           )}
         >
@@ -216,7 +215,7 @@ export function Field({
 }: TextInputProps & { label: string; hint?: string; className?: string }) {
   return (
     <View className={cx('mb-4', className)}>
-      <Text className="mb-1.5 text-sm font-medium text-sage-950">{label}</Text>
+      <Text className="mb-1.5 text-sm font-brand-medium text-sage-950">{label}</Text>
       <TextInput
         placeholderTextColor={PLACEHOLDER}
         multiline={multiline}
@@ -258,7 +257,7 @@ export function Segmented<T extends string>({
             )}
           >
             <Text
-              className={cx('text-sm font-medium', active ? 'text-sage-950' : 'text-sage-900')}
+              className={cx('text-sm font-brand-medium', active ? 'text-sage-950' : 'text-sage-900')}
             >
               {o.label}
             </Text>
@@ -295,7 +294,7 @@ export function Chip({
     >
       <Text
         className={cx(
-          'text-sm font-medium',
+          'text-sm font-brand-medium',
           selected ? 'text-white' : 'text-sage-950',
           disabled && 'line-through',
         )}
@@ -333,7 +332,7 @@ export function Toggle({
           value ? 'border-sage-950 bg-sage-950' : 'border-sage-600',
         )}
       >
-        {value ? <Text className="text-xs font-bold text-white">✓</Text> : null}
+        {value ? <Text className="text-xs font-brand-bold text-white">✓</Text> : null}
       </View>
       <View className="flex-1">
         <Text className="text-base text-sage-950">{label}</Text>
@@ -373,7 +372,7 @@ export function Badge({ label, solid }: { label: string; solid?: boolean }) {
         solid ? 'border-sage-950 bg-sage-950' : 'border-sage-600',
       )}
     >
-      <Text className={cx('text-xs font-medium', solid ? 'text-white' : 'text-sage-900')}>
+      <Text className={cx('text-xs font-brand-medium', solid ? 'text-white' : 'text-sage-900')}>
         {label}
       </Text>
     </View>
@@ -424,7 +423,7 @@ export function Loading() {
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <View className="items-center rounded-2xl border border-dashed border-sage-600 px-6 py-10">
-      <Text className="text-base font-medium text-sage-950">{title}</Text>
+      <Text className="text-base font-brand-medium text-sage-950">{title}</Text>
       {children ? <Text className="mt-1 text-center text-sm text-sage-800">{children}</Text> : null}
     </View>
   );

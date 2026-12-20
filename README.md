@@ -9,6 +9,7 @@ always one tap away.
 |---|---|
 | `frontend/` | Expo (React Native + web) app, Expo Router, NativeWind (Tailwind). One codebase for iOS, Android and the web. |
 | `backend/` | Flask API, SQLAlchemy + Alembic, Postgres on Neon. See `backend/README.md`. |
+| `website/` | The public site (Vite, React, Tailwind) that explains the app and links into it. See `website/README.md`. |
 | `API.md` | The API contract both sides are built against. |
 
 ## Run it locally
@@ -65,6 +66,20 @@ for plain-http redirect URIs), e.g. a tunnel or a deployed server, set as `GOOGL
 Web build: `cd frontend && npx expo export --platform web` produces a single-page app in `dist/`.
 Host it anywhere static and rewrite every path to `index.html` so links like `/assessment` work.
 
+## Deployed
+
+| What | Where |
+|---|---|
+| API | Render: https://humanity-backend-1djs.onrender.com |
+| App (web build) | Vercel project `positive-campus-app`: https://positive-campus-app.vercel.app |
+| Website | Vercel project `positive-campus`: https://positive-campus-theta.vercel.app |
+| Android app | EAS project `@pradnyeshhh/positive-campus`, APK served from the website |
+
+Both Vercel projects deploy from their folder with `npx vercel deploy --prod`. `frontend/vercel.json`
+builds the app against the Render API (`EXPO_PUBLIC_API_URL`) and sends every path to `index.html`.
+On Render, `APP_REDIRECT_PREFIXES` must include `https://positive-campus-app.vercel.app`, or Google
+sign-in from the deployed app is refused.
+
 ## Design
 
 Minimal, one colour family. Every screen sits on **Sage Hint `#BFCFBB`** (`sage` in
@@ -75,3 +90,22 @@ outside Tailwind classes live in `frontend/src/lib/theme.ts`.
 Logo: a sun rising over the horizon above "positive campus" set in DM Sans Bold
 (`frontend/src/components/logo.tsx`). The app icon, favicon and splash in `frontend/assets/images`
 are drawn from the same mark.
+
+## Android APK and over-the-air updates
+
+The Android app is built with EAS (`frontend/eas.json`). The `apk` profile makes an installable APK;
+both profiles read `EXPO_PUBLIC_API_URL` from the EAS `production` environment and use the `production`
+update channel.
+
+```bash
+cd frontend
+npx eas-cli build -p android --profile apk      # new APK (needed when native code changes)
+npx eas-cli update --channel production --environment production --message "what changed"
+```
+
+`eas update` ships JavaScript changes (screens, text, styles, logic) to installed apps without a new APK.
+The app checks on launch and when it returns to the foreground, then offers a restart
+(`frontend/src/components/update-banner.tsx`). The runtime version follows `expo.version` in `app.json`:
+bump it and build a new APK whenever native code changes, or old installs would get an update they
+can't run. To publish a new APK on the website, see `website/README.md`.
+
